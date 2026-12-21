@@ -1,89 +1,41 @@
-Coffee Café — Early Preview
+# VicAnn Cafe
 
-This is a simple first look at my Coffee Café website. 
-It’s still in active development, and many improvements, features, and style updates will be added as the project grows. 
-Think of this version as the starter aroma before the full brew.
+A static website for VicAnn Cafe, in plain HTML, CSS and JavaScript. There is no database, build step or framework.
 
-Status
+## Run it
 
-Work in Progress
-More pages, animations, responsive layouts, and refined UI are coming soon. This is only the foundation.
+Open `index.html` in a browser. To try the install-as-an-app feature, serve the folder instead:
 
-Project Structure
-/coffee-cafe
-│── index.html
-│── coffee.css
-│── coffee.js
-│── /images
-│     └── (backgrounds, logos, café photos)
+    python3 -m http.server
 
-*index.html
--Holds the main structure of the page.
-This is where the sections, text, images, and layout skeleton live.
+Any static host works (Vercel, Netlify, GitHub Pages). Upload the folder as it is.
 
-*coffee.css(found in the html file)
--Controls the look and feel — colors, layout, fonts, spacing, responsiveness.
+## Go live with orders
 
-*coffee.js
--Handles interactivity. Anything that moves, animates, toggles, or responds lives here.
--images folder
+Checkout is a demo: orders, bookings and messages end on a sample confirmation and nothing is sent. To receive them on WhatsApp, set one value in `js/config.js`:
 
-*All pictures used on the site, including:
--background images
--logos
--menu item images
--Make sure to update the image paths in the HTML and CSS if you move files around.
+    whatsappNumber: "15551234567"   // country code and digits only
 
-How to Run the Project
+Checkout, table booking, the message form and the help button all switch over. Clear it to go back to the demo.
 
--No frameworks. No servers. Nothing complicated.
--Download or clone the repository
--git clone <The repo link>
--Open the project folder.
--Locate index.html.
--Double-click it.
--Your browser will open the website instantly.
--If you’re editing code, any modern code editor (VS Code, Sublime, Atom) works perfectly.
+## Change the content
 
-How to Modify the Files
-*Editing the HTML
+| To change | Edit |
+| --- | --- |
+| WhatsApp number, hours, address, map, currency, social links | `js/config.js` |
+| Menu items, prices, sizes, milks and extras | `js/menu-data.js` |
+| Offers, news, quotes, gallery, home page line-up, help answers | `js/content.js` |
+| Colors and layout | `css/style.css` (colors are at the top) |
 
--Open index.html.
--Change texts, add sections, or adjust the layout.
--If you add new images, place them in the images folder and update their paths.
+Offers, news and quotes are samples. After replacing them, set the matching value in `VICANN.sample` to `false` to remove the "sample" notes.
 
-*Editing the CSS
--Check the coffee.css file
--Here you can:
+Offers apply themselves in the cart during the days and hours set for them, in the cafe's time zone.
 
-change colors
-modify spacing
-update fonts
-adjust layout for mobile
-tweak the overall design
-It’s the wardrobe of the site.
+## Pages
 
-*Editing the JavaScript
+`index.html`, `menu.html`, `offers.html`, `story.html`, `visit.html` and `checkout.html`. The header and footer are shared, in `js/layout.js`.
 
-Open coffee.js.
--Use this file to add interactions like:
+## Credits
 
--menu toggles
--animations
--future features (login, cart, rating, etc.)
-
-*Future Updates (Planned)
-These will roll out as the project matures:
-
--complete café menu page
--improved UI/UX
--mobile-friendly responsive design
--ordering/cart system
--customer reviews section
--admin/owner dashboard (maybe)
--better animations and transitions
-
-Final Note
-
-This project is evolving. It’s not perfect yet — far from it — but it’s growing steadily. 
-More updates will come as I refine the design, add new features, and polish the experience.
+- Typeface: [Geist](https://vercel.com/font), SIL Open Font License (`fonts/LICENSE-Geist.txt`).
+- Menu photos: Unsplash, under the Unsplash License. The cut-out drinks, logo, cafe interior and latte photo come from the earlier versions of this site.

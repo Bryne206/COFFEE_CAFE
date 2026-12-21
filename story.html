@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Our story | VicAnn Cafe</title>
+  <meta name="description" content="How VicAnn Cafe chooses, roasts and pours its coffee, with photos.">
+  <meta name="theme-color" content="#2c1a0f">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before anything is drawn. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
+</head>
+<body>
+  <site-header page="story"></site-header>
+
+  <main id="main">
+    <section class="story-head">
+      <h1>Every bean tells a story</h1>
+      <img src="images/gallery/story-cup.webp" alt="Coffee leaping out of a white cup" width="434" height="517">
+      <p>Ours begins with ethically sourced coffee from the world’s best farms. We roast with precision and pour with care to bring out bold, smooth flavors that warm the soul.</p>
+    </section>
+
+    <section class="steps wrap">
+      <h2>From bean to cup</h2>
+      <ol>
+        <li><img src="images/gallery/beans.webp" alt="" loading="lazy"><h3>Roast</h3><p>Slowly, until the kitchen smells of chocolate and toast.</p></li>
+        <li><img src="images/gallery/pour.webp" alt="" loading="lazy"><h3>Brew</h3><p>Ground when you order it, not a minute before.</p></li>
+        <li><img src="images/gallery/latte-top.webp" alt="" loading="lazy"><h3>Pour</h3><p>Milk last, by hand, while you watch.</p></li>
+      </ol>
+    </section>
+
+    <section class="moments">
+      <h2 class="wrap">Moments of flavor</h2>
+      <div class="slides moving"></div>
+    </section>
+
+    <section class="room">
+      <img src="images/gallery/interior.webp" alt="Wooden tables and warm lamps in front of the cafe counter" loading="lazy">
+      <div>
+        <h2>Pull up a chair</h2>
+        <p>Low lamps, wooden tables and nobody rushing you out.</p>
+        <a class="btn bright" href="visit.html#book">Book a table</a>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+  <noscript><p class="noscript">Turn on JavaScript to see the menu and order.</p></noscript>
+  <script src="js/shop.js"></script>
+  <script src="js/story.js"></script>
+</body>
+</html>
