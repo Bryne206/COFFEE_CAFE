@@ -33,6 +33,7 @@
     const root = document.documentElement;
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     V.store.set("theme", root.dataset.theme);
+    $('meta[name="theme-color"]').content = root.dataset.theme === "dark" ? "#1d120a" : "#f7ede2";
   });
 
   /* ---------- Menu cards ---------- */
