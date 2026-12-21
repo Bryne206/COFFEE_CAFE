@@ -16,7 +16,11 @@
   $("#directions").href = "https://www.google.com/maps/search/?api=1&query=" + place;
   /* The map comes from Google, so it loads only when asked for. */
   $("#show-map").addEventListener("click", () => {
-    $(".map").innerHTML = `<iframe title="Map of the area around VicAnn Cafe" src="https://www.google.com/maps?q=${place}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    const map = $(".map");
+    $("img", map).outerHTML = `<iframe title="Map of the area around VicAnn Cafe" src="https://www.google.com/maps?q=${place}&output=embed" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    map.classList.add("open");
+    $("#show-map").hidden = true;
+    $("#directions").focus({ preventScroll: true });
   });
 
   /* ---------- Booking ---------- */
