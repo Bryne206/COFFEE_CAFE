@@ -180,7 +180,7 @@ site-header, site-footer { display: contents; }
   background: #f7ede2; color: #2e1c10;
   animation: splash-out .7s 1.15s cubic-bezier(.7, 0, .2, 1) forwards;
 }
-.splash .wordmark { font-size: clamp(2.2rem, 7vw, 4.5rem); gap: .25em; }
+.splash .wordmark { justify-self: center; font-size: clamp(2.2rem, 7vw, 4.5rem); gap: .25em; }
 .splash .wordmark img { height: clamp(90px, 16vw, 170px); animation: splash-cup .8s var(--ease) both; }
 .splash .wordmark span { animation: splash-word .6s .3s var(--ease) both; }
 @keyframes splash-out { to { transform: translateY(-100%); visibility: hidden; } }

@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>VicAnn Cafe</title>
   <meta name="description" content="Coffee, bakery and breakfast at VicAnn Cafe. Build your drink, see what is on offer and book a table.">
-  <meta name="theme-color" content="#2c1a0f">
+  <meta name="theme-color" content="#f7ede2">
   <link rel="icon" href="images/icons/favicon.png">
   <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script>
-    /* Set the theme before anything is drawn. */
+    /* Set the theme before anything is drawn: light, unless the visitor chose dark. */
     (function () {
       var saved;
       try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
-      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var dark = saved === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (dark) document.querySelector('meta[name="theme-color"]').content = "#1d120a";
     })();
   </script>
   <script src="js/config.js"></script>
