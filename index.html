@@ -2,124 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>VicAnn Cafe</title>
-  <link rel="stylesheet" href="coffee.css">
+  <meta name="description" content="Coffee, bakery and breakfast at VicAnn Cafe. Build your drink, see what is on offer and book a table.">
+  <meta name="theme-color" content="#2c1a0f">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before anything is drawn. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
 </head>
 <body>
+  <site-header page="home"></site-header>
 
-  <!-- HEADER -->
-  <header>
-    <div class="logo">
-       <span>VicAnn</span>
-        <img src="cofeelogo.png" alt="Coffee aLogo" class="logo">
-        <span>Cafe</span>
-    </div>
-    <nav>
-      <a href="#hero">Home</a>
-      <a href="#about">About</a>
-      <a href="#menu">Menu</a>
-      <a href="#specials">Specials</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <!-- HERO -->
-  <section class="hero" id="hero">
-    <div class="hero-text">
-      <h1>Brewed to Perfection</h1>
-      <p>Experience coffee artistry—crafted from the finest beans, brewed with passion, and served with love.</p>
-      <a href="#menu">Explore Our Menu</a>
-    </div>
-    <div class="hero-img">
-      <img src="coffeeban.png" alt="Cup of Coffee">
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section class="about" id="about">
-    <img src="ourstorycoffee.png" alt="Barista Pouring Coffee">
-    <div class="about-text">
-      <h2>Our Story</h2>
-      <p>Every bean tells a story—ours begins with ethically sourced coffee from the world’s best farms. 
-      We roast with precision and pour with care to bring out bold, smooth flavors that warm the soul.</p>
-    </div>
-  </section>
-
-  <!-- MENU -->
-  <section class="menu" id="menu">
-    <h2>Taste the Craft</h2>
-    <div class="menu-items">
-      <div class="menu-item">
-        <img src="expressosupreme.png" alt="Espresso">
-        <h3>Espresso Supreme</h3>
-        <p>Pure intensity and aroma in a single shot.</p>
-        <span>$3.50</span>
+  <main id="main">
+    <section class="hero">
+      <h1>Brewed to perfection</h1>
+      <div class="stage" role="group" aria-label="Drinks on the counter"></div>
+      <div class="pick">
+        <div class="pick-text"></div>
+        <div class="pick-buy">
+          <span class="pick-price" data-pick-price></span>
+          <button class="btn bright" type="button" data-add=""><span>Add to cart</span></button>
+        </div>
+        <div class="pick-turn">
+          <button class="round" type="button" data-prev aria-label="Previous drink"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+          <button class="round" type="button" data-next aria-label="Next drink"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+        </div>
       </div>
-      <div class="menu-item">
-        <img src="vanilla_iced_brew.png" alt="Cold Brew">
-        <h3>Vanilla Cold Brew</h3>
-        <p>Chilled smoothness with a hint of sweet vanilla.</p>
-        <span>$4.00</span>
+    </section>
+
+    <div class="strip moving"></div>
+
+    <section class="feel wrap">
+      <h2>What do you feel like?</h2>
+      <div class="feel-grid">
+        <a href="menu.html#hot-coffee"><img src="images/menu/cappuccino.webp" alt="" loading="lazy"><span>Something hot</span></a>
+        <a href="menu.html#iced-coffee"><img src="images/menu/iced-latte.webp" alt="" loading="lazy"><span>Something iced</span></a>
+        <a href="menu.html#not-coffee"><img src="images/menu/iced-matcha-latte.webp" alt="" loading="lazy"><span>Anything but coffee</span></a>
+        <a href="menu.html#bakery"><img src="images/menu/cinnamon-roll.webp" alt="" loading="lazy"><span>Something baked</span></a>
+        <a href="menu.html#breakfast"><img src="images/menu/avocado-toast.webp" alt="" loading="lazy"><span>A proper breakfast</span></a>
       </div>
-      <div class="menu-item">
-        <img src="hazelnutlatte.png" alt="Latte">
-        <h3>Hazelnut Latte</h3>
-        <p>Warm hazelnut tones blended in creamy milk.</p>
-        <span>$4.50</span>
+    </section>
+
+    <section class="offer" aria-label="Offer"></section>
+
+    <section class="ritual">
+      <img src="images/gallery/latte-pour.webp" alt="A barista pouring milk into a latte" loading="lazy">
+      <div>
+        <h2>Coffee is more than a drink here. It’s a ritual.</h2>
+        <p>Every cup is brewed with patience, craft and respect.</p>
+        <a class="btn bright" href="story.html">Read our story</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- SPECIALS -->
-  <section class="specials" id="specials">
-    <h2>Signature Creations</h2>
-    <div class="specials-items">
-      <div class="special">
-        <img src="caramel.png" alt="Caramel Dusk">
-        <h3>Didi Good Caramel</h3>
-        <p>Golden sweetness meets deep roast—your sunset in a cup.</p>
+    <section class="quotes wrap">
+      <h2>Overheard at the counter</h2>
+      <div class="quotes-list"></div>
+      <p class="demo-note" data-sample-quotes>These are sample quotes, waiting for words from real customers.</p>
+    </section>
+
+    <section class="come">
+      <div class="wrap">
+        <h2>Come in, or have it ready when you do</h2>
+        <p data-open-state></p>
+        <div class="row"><a class="btn bright" href="visit.html#book">Book a table</a><a class="btn quiet" href="visit.html">Hours and directions</a></div>
       </div>
-      <div class="special">
-        <img src="midnightmocha.png" alt="Midnight Mocha">
-        <h3>Didi Good Mocha</h3>
-        <p>Velvety chocolate, espresso, and a whisper of spice.</p>
-      </div>
-      <div class="special">
-        <img src="tropicalbreeze.png" alt="Tropical Breeze">
-        <h3>Tropical Didi Good</h3>
-        <p>Cold brew meets coconut milk for pure refreshment.</p>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- GALLERY -->
-  <section class="gallery" id="gallery">
-    <h2>Moments of Flavor</h2>
-    <div class="gallery-grid">
-      <img src="coffeebeans.png" alt="Coffee Beans">
-      <img src="midnightmocha.png" alt="Latte Art">
-      <img src="coffeepour.png" alt="Coffee Pour">
-      <img src="cafeinterior.jpeg" alt="Cafe Interior">
-      <img src="coffeelovers.png" alt="Coffee Lovers">
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <h2>Visit VicAnn<span><img src="cofeelogo.png" height="50px" width="50px"></span> Cafe</h2>
-    <p>123 Nikanika Staction, Adoato<br>Open Mon–Sat: 7am – 8pm</p>
-    <a href="mailto:info@coffeebrew.com">Get in Touch</a>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    &copy; 2025 VicAnn Cafe | Where every sip tells a story.
-  </footer>
-  
-  <script src="coffee.js"></script>
-
-
+  <site-footer></site-footer>
+  <noscript><p class="noscript">Turn on JavaScript to see the menu and order.</p></noscript>
+  <script src="js/shop.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

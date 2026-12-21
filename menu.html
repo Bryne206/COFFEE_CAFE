@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Menu | VicAnn Cafe</title>
+  <meta name="description" content="The full VicAnn Cafe menu: signatures, hot and iced coffee, tea, bakery and breakfast.">
+  <meta name="theme-color" content="#2c1a0f">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before anything is drawn. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
+</head>
+<body>
+  <site-header page="menu"></site-header>
+
+  <main id="main">
+    <div class="page-head menu-head wrap">
+      <h1>Menu</h1>
+      <label class="search"><span class="sr">Search the menu</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="search" type="search" placeholder="Try “caramel” or “toast”" autocomplete="off"></label>
+      <fieldset class="filters pills">
+        <legend class="sr">Show</legend>
+        <label class="pill"><input type="radio" name="filter" value="all" checked><span>Everything</span></label>
+        <label class="pill"><input type="radio" name="filter" value="hot"><span>Hot drinks</span></label>
+        <label class="pill"><input type="radio" name="filter" value="iced"><span>Iced drinks</span></label>
+        <label class="pill"><input type="radio" name="filter" value="food"><span>Food</span></label>
+        <label class="pill"><input type="radio" name="filter" value="favorites"><span>Favorites</span></label>
+      </fieldset>
+    </div>
+    <nav class="menu-nav" aria-label="Menu sections"></nav>
+    <div class="wrap">
+      <p id="menu-result" role="status"></p>
+      <div id="menu-list"></div>
+      <div id="menu-empty" class="empty" hidden>
+        <p></p>
+        <button id="menu-clear" class="btn" type="button">Show everything</button>
+      </div>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+  <noscript><p class="noscript">Turn on JavaScript to see the menu and order.</p></noscript>
+  <script src="js/shop.js"></script>
+  <script src="js/menu.js"></script>
+</body>
+</html>

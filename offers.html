@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Offers and news | VicAnn Cafe</title>
+  <meta name="description" content="What is on offer at VicAnn Cafe today, and what is new.">
+  <meta name="theme-color" content="#2c1a0f">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before anything is drawn. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
+</head>
+<body>
+  <site-header page="offers"></site-header>
+
+  <main id="main">
+    <div class="page-head wrap">
+      <h1>Offers</h1>
+      <p>Order while one is running and it comes off your cart by itself.</p>
+      <p class="demo-note" data-sample-offers>These are sample offers until the cafe sets its own.</p>
+    </div>
+    <div id="offers"></div>
+    <section class="wrap news">
+      <h2>News</h2>
+      <div id="news"></div>
+      <p class="demo-note" data-sample-news>These are sample posts.</p>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+  <noscript><p class="noscript">Turn on JavaScript to see the menu and order.</p></noscript>
+  <script src="js/shop.js"></script>
+  <script src="js/offers.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Visit | VicAnn Cafe</title>
+  <meta name="description" content="Opening hours, directions, table booking and contact for VicAnn Cafe.">
+  <meta name="theme-color" content="#2c1a0f">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* Set the theme before anything is drawn. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
+</head>
+<body>
+  <site-header page="visit"></site-header>
+
+  <main id="main">
+    <section class="visit-head">
+      <div class="visit-info">
+        <h1>Visit</h1>
+        <p class="state" data-open-state></p>
+        <table><caption class="sr">Opening hours</caption><tbody id="hours"></tbody></table>
+      </div>
+      <div class="map">
+        <img src="images/gallery/interior.webp" alt="Inside the cafe: wooden tables, warm lamps and the counter">
+        <div>
+          <address id="address"></address>
+          <div class="row">
+            <a class="btn bright" id="directions" target="_blank" rel="noopener">Get directions</a>
+            <button class="btn quiet" id="show-map" type="button">Show the map</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="requests wrap">
+      <section id="book">
+        <h2>Book a table</h2>
+        <form id="booking">
+          <label class="field">Name <input name="name" required maxlength="60" autocomplete="name" pattern=".*\S.*"></label>
+          <div class="pair">
+            <label class="field">Date <input name="date" type="date" required aria-describedby="date-problem"></label>
+            <label class="field">Time <select name="time" required></select></label>
+          </div>
+          <p id="date-problem" class="problem" role="status"></p>
+          <label class="field">Guests <select name="guests" id="guests"></select></label>
+          <label class="field">Note <span>optional</span><input name="note" maxlength="160" autocomplete="off"></label>
+          <button class="btn" type="submit">Request table</button>
+        </form>
+      </section>
+      <section id="contact">
+        <h2>Write to us</h2>
+        <form id="message">
+          <label class="field">Name <input name="name" required maxlength="60" autocomplete="name" pattern=".*\S.*"></label>
+          <label class="field">Message <textarea name="text" required maxlength="600" rows="7"></textarea></label>
+          <button class="btn" type="submit">Send message</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+  <noscript><p class="noscript">Turn on JavaScript to see the menu and order.</p></noscript>
+  <script src="js/shop.js"></script>
+  <script src="js/visit.js"></script>
+</body>
+</html>
