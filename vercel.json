@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://br-super-voice-bh7bk7bj-admin.compute.c-10.eu-central-1.aws.neon.tech/api/:path*" }
+  ]
+}
