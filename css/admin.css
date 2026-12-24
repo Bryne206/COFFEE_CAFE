@@ -81,7 +81,7 @@ body.admin { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-hei
 
 
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 4vw, 56px); margin-top: 14px; }
-.pair-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.pair-head { min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .pair-head .link { font-size: .94rem; }
 #newest li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding-block: 7px; border-top: 1.5px solid var(--line); line-height: 1.4; }
 #newest li:first-child { border: 0; }
@@ -102,15 +102,6 @@ span.bar { display: block; height: 8px; }
 
 .none { padding-block: 12px; color: var(--soft); }
 .sales .none { padding: 0 18px 22px; color: var(--sales-soft); }
-
-/* ---------- Products ---------- */
-.products { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: clamp(24px, 4vw, 52px); align-items: start; }
-#categories { display: grid; gap: 4px; }
-#categories button { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; padding: 11px 14px; border: 0; border-radius: 10px; background: none; text-align: left; line-height: 1.25; font-variant-numeric: tabular-nums; }
-#categories button:hover { background: color-mix(in srgb, var(--tile) 50%, transparent); }
-#categories button[aria-pressed="true"] { background: var(--tile); font-weight: 600; }
-#categories .bar { grid-column: 1 / -1; height: 6px; }
-#products { margin-top: 8px; }
 
 /* ---------- Busy hours ---------- */
 .heat { display: grid; grid-template-columns: 116px repeat(var(--hours), minmax(0, 1fr)); gap: 2px; margin-top: 24px; }
@@ -210,12 +201,8 @@ span.bar { display: block; height: 8px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   /* The Orders tab is one tap away. */
   .newest { display: none; }
-  .products, .accounts { grid-template-columns: minmax(0, 1fr); }
-  .products { gap: 16px; }
+  .accounts { grid-template-columns: minmax(0, 1fr); }
   #staff-list li span { flex-basis: 100%; }
-  #categories { display: flex; margin-inline: calc(var(--gutter) * -1); padding: 3px var(--gutter); overflow-x: auto; scrollbar-width: none; }
-  #categories button { flex: none; grid-template-columns: auto auto; padding: 9px 14px; border: 1.5px solid var(--line); }
-  #categories .bar { display: none; }
   .heat { grid-template-columns: 42px repeat(var(--hours), minmax(0, 1fr)); }
   .heat-day span { display: none; }
   .heat-hour { font-size: .74rem; }

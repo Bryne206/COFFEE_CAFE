@@ -56,7 +56,6 @@
     $("#best").innerHTML = shown.length ? bars(ranked([...sold.values()]).slice(0, 3)) : NONE;
     $("#newest").innerHTML = shown.slice(-3).reverse().map((o) => `<li><span>${esc(itemsText(o))}</span><b>${money(o.total)}</b>
       <small>${o.code}, ${shortDate(o.date)}, ${V.timeName(o.minutes)}</small></li>`).join("") || `<li>${NONE}</li>`;
-    drawProducts();
     drawHours(shown, from, to);
     page = 0;
     drawOrders();
@@ -121,7 +120,7 @@
     ].map(([label, value, note]) => `<div><dt>${label}</dt><dd>${value}</dd><dd class="note">${note}</dd></div>`).join("");
   }
 
-  /* ---------- Products: choose a category, see its items ---------- */
+  /* ---------- Best sellers ---------- */
   const ranked = (entries) => entries.sort((a, b) => b.sales - a.sales);
   const bars = (entries) => `<ul class="bars">${entries.map((e) => `
     <li data-mark ${tipAttrs(money(e.sales), e.name, count.format(e.qty) + " sold", percent(e.sales, sales) + " of all sales")}>
@@ -129,28 +128,6 @@
       <span class="bar-name">${esc(e.name)} <small>${count.format(e.qty)} sold</small></span><span class="bar-value">${whole.format(e.sales)}</span>
       <span class="bar"><i style="width:${e.sales / (entries[0].sales || 1) * 100}%"></i></span>
     </li>`).join("")}</ul>`;
-  let category = "";
-
-  function drawProducts() {
-    $("#categories").hidden = $("#products-title").hidden = !shown.length;
-    if (!shown.length) { $("#products").innerHTML = NONE; return; }
-    const groups = ranked(V.menu.map((c) => ({ id: c.id, name: c.title, sales: sum(c.items, (item) => sold.get(item.id).sales) })));
-    $("#categories").innerHTML = [{ id: "", name: "Top 10", sales }, ...groups].map((c) => `
-      <button type="button" data-category="${c.id}" aria-pressed="${c.id === category}">
-        <span>${esc(c.name)}</span><span>${c.id ? whole.format(c.sales) : ""}</span>
-        ${c.id ? `<span class="bar"><i style="width:${c.sales / (groups[0].sales || 1) * 100}%"></i></span>` : ""}
-      </button>`).join("");
-    const group = V.menu.find((c) => c.id === category);
-    $("#products-title").textContent = group ? group.title : "Top 10 products";
-    $("#products").innerHTML = bars(ranked(group ? group.items.map((item) => sold.get(item.id)) : [...sold.values()]).slice(0, 10));
-  }
-  $("#categories").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-category]");
-    if (!button) return;
-    category = button.dataset.category;
-    drawProducts();
-    $(`[data-category="${category}"]`).focus();
-  });
 
   /* ---------- Busiest hours: average orders in each hour of each weekday ---------- */
   function drawHours(orders, from, to) {
