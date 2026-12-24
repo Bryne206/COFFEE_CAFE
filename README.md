@@ -10,13 +10,13 @@ Open `index.html` in a browser. To try the install-as-an-app feature, serve the 
 
 Any static host works (Vercel, Netlify, GitHub Pages). Upload the folder as it is.
 
-## Go live with orders
+## Orders on WhatsApp
 
-Checkout is a demo: orders, bookings and messages end on a sample confirmation and nothing is sent. To receive them on WhatsApp, set one value in `js/config.js`:
+Orders, bookings and messages open in WhatsApp, already written, addressed to the number in `js/config.js`:
 
-    whatsappNumber: "15551234567"   // country code and digits only
+    whatsappNumber: "233593827862"   // country code and digits only
 
-Checkout, table booking, the message form and the help button all switch over. Clear it to go back to the demo.
+Checkout, table booking, the message form and the help button all use it. Clear it to go back to a demo checkout, where nothing is sent.
 
 ## Change the content
 
