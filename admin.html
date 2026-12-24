@@ -51,7 +51,7 @@
     <header class="bar">
       <div>
         <h1 id="title">Overview</h1>
-        <p><span id="dates"></span> <span class="sample-tag" data-sample>Sample data, made-up orders</span></p>
+        <p id="dates"></p>
       </div>
       <fieldset id="range">
         <legend class="sr">Period</legend>
@@ -99,7 +99,10 @@
     <section data-section="orders" hidden>
       <div class="orders-tools">
         <label class="search"><span class="sr">Find an order</span><span data-icon="search"></span><input id="find" type="search" placeholder="Order number or item" autocomplete="off"></label>
-        <button class="btn quiet" type="button" id="download">Download as CSV</button>
+        <div class="row">
+          <button class="btn quiet" type="button" id="clear"></button>
+          <button class="btn quiet" type="button" id="download">Download as CSV</button>
+        </div>
       </div>
       <div id="orders"></div>
       <div class="pages">

@@ -31,6 +31,8 @@
     return { top, ticks };
   }
 
+  const NONE = '<p class="none">No orders yet.</p>';
+
   /* ---------- One period ---------- */
   let shown = [], sold = new Map(), sales = 0;
 
@@ -51,9 +53,9 @@
     $("#dates").textContent = `${shortDate(from)} to ${shortDate(to)}`;
     drawStats(shown, before, NAMES[days]);
     drawSales(shown, from, to, days);
-    $("#best").innerHTML = bars(ranked([...sold.values()]).slice(0, 3));
+    $("#best").innerHTML = shown.length ? bars(ranked([...sold.values()]).slice(0, 3)) : NONE;
     $("#newest").innerHTML = shown.slice(-3).reverse().map((o) => `<li><span>${esc(itemsText(o))}</span><b>${money(o.total)}</b>
-      <small>${o.code}, ${shortDate(o.date)}, ${V.timeName(o.minutes)}</small></li>`).join("");
+      <small>${o.code}, ${shortDate(o.date)}, ${V.timeName(o.minutes)}</small></li>`).join("") || `<li>${NONE}</li>`;
     drawProducts();
     drawHours(shown, from, to);
     page = 0;
@@ -62,6 +64,12 @@
 
   /* ---------- Sales columns: one per day, or per week for the long period ---------- */
   function drawSales(orders, from, to, days) {
+    $("#sales-table").hidden = !orders.length;
+    if (!orders.length) {
+      $("#sales-title").textContent = "Sales";
+      $("#sales-chart").innerHTML = NONE;
+      return;
+    }
     const span = days > 28 ? 7 : 1;
     const byDate = new Map();
     orders.forEach((o) => { byDate.set(o.date, byDate.get(o.date) || []); byDate.get(o.date).push(o); });
@@ -109,7 +117,7 @@
       ["Sales", whole.format(now[0]), change(0)],
       ["Orders", count.format(now[1]), change(1)],
       ["Average order", money(now[2]), change(2)],
-      ["Orders for pickup", Math.round(now[3]) + "%", "The rest went to a table"]
+      ["Orders for pickup", Math.round(now[3]) + "%", now[1] ? "The rest went to a table" : ""]
     ].map(([label, value, note]) => `<div><dt>${label}</dt><dd>${value}</dd><dd class="note">${note}</dd></div>`).join("");
   }
 
@@ -124,6 +132,8 @@
   let category = "";
 
   function drawProducts() {
+    $("#categories").hidden = $("#products-title").hidden = !shown.length;
+    if (!shown.length) { $("#products").innerHTML = NONE; return; }
     const groups = ranked(V.menu.map((c) => ({ id: c.id, name: c.title, sales: sum(c.items, (item) => sold.get(item.id).sales) })));
     $("#categories").innerHTML = [{ id: "", name: "Top 10", sales }, ...groups].map((c) => `
       <button type="button" data-category="${c.id}" aria-pressed="${c.id === category}">
@@ -144,6 +154,7 @@
 
   /* ---------- Busiest hours: average orders in each hour of each weekday ---------- */
   function drawHours(orders, from, to) {
+    if (!orders.length) { $("#peak").textContent = ""; $("#heat").innerHTML = NONE; return; }
     const open = WEEK.map((day) => V.hoursOn(day)).filter(Boolean);
     if (!open.length) { $("#heat").textContent = "The cafe has no opening hours set."; return; }
     const first = Math.floor(Math.min(...open.map((h) => h[0])) / 60), last = Math.ceil(Math.max(...open.map((h) => h[1])) / 60);
@@ -194,7 +205,8 @@
       .map((o) => [o.code, `${shortDate(o.date)}, ${V.timeName(o.minutes)}`, itemsText(o), howText(o), money(o.total)])) : "";
     $("#page-note").textContent = rows.length
       ? `${count.format(start + 1)} to ${count.format(start + rows.length)} of ${plural(list.length, "order")}`
-      : "No orders match. Try another number or item.";
+      : shown.length ? "No orders match. Try another number or item." : "No orders yet.";
+    $("#find").disabled = $("#download").disabled = !shown.length;
     $('[data-page="-1"]').disabled = !page;
     $('[data-page="1"]').disabled = start + PAGE >= list.length;
   }
@@ -273,9 +285,20 @@
 
   /* ---------- Start ---------- */
   document.querySelectorAll("[data-icon]").forEach((spot) => { spot.outerHTML = V.icon(spot.dataset.icon); });
-  document.querySelectorAll("[data-sample]").forEach((note) => { note.hidden = !V.sampleOrders; });
-  $("#range").addEventListener("change", (event) => { point(null); draw(Number(event.target.value)); });
-  /* A reload can keep the last choice, so read it from the form. */
-  draw(Number($("#range input:checked").value));
+  /* A reload can keep the last period, so read it from the form. */
+  const redraw = () => { point(null); draw(Number($("#range input:checked").value)); };
+  $("#range").addEventListener("change", redraw);
+
+  const clear = $("#clear");
+  const nameClear = () => { clear.textContent = V.store.get("samples-cleared", false) ? "Restore data" : "Clear data"; };
+  clear.hidden = !V.sampleOrders;
+  clear.addEventListener("click", () => {
+    V.store.set("samples-cleared", !V.store.get("samples-cleared", false));
+    $("#find").value = "";
+    nameClear();
+    redraw();
+  });
+  nameClear();
+  redraw();
   open();
 })();
