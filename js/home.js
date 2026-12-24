@@ -6,6 +6,8 @@
   /* ---------- Line-up on the counter ---------- */
   const hero = $(".hero"), stage = $(".stage"), pick = $(".pick-text");
   const drinks = V.lineup.map((entry) => ({ ...entry, item: V.item(entry.id) })).filter((entry) => entry.item);
+  /* The owner can remove any drink, so there is always something to show. */
+  if (!drinks.length) drinks.push({ item: V.menu[0].items[0], light: "#f1cc95", dark: "#5b3815" });
   let current = 0;
 
   stage.innerHTML = drinks.map(({ item }, i) => `
@@ -65,8 +67,9 @@
   $(".strip").innerHTML = `<div class="track" aria-hidden="true"><div>${names}</div><div>${names}</div></div>${V.pauseButton}`;
 
   /* ---------- Offer ---------- */
-  const { offer } = V.nextOffer();
-  $(".offer").innerHTML = `
+  const { offer } = V.nextOffer() || {};
+  $(".offer").hidden = !offer;
+  if (offer) $(".offer").innerHTML = `
     <div class="offer-photo${offer.cutout ? " cutout" : ""}"><img src="${offer.image}" alt="" loading="lazy"></div>
     <div class="offer-text">
       <p class="countdown" data-countdown="${offer.id}"></p>

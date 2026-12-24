@@ -128,7 +128,7 @@
 
   function discount(offer) {
     if (offer.type === "free") {
-      const earned = drinks() >= offer.drinksNeeded && lines.some((line) => line.id === offer.freeItem);
+      const earned = V.item(offer.freeItem) && drinks() >= offer.drinksNeeded && lines.some((line) => line.id === offer.freeItem);
       return earned ? V.item(offer.freeItem).price : 0;
     }
     const eligible = lines.filter((line) => offer.categories.includes(V.item(line.id).category))

@@ -8,10 +8,11 @@
 
   /* Asks the server. Throws an error with a message that can be shown as it is. */
   V.api = async (path, body) => {
+    const photo = body instanceof Blob;
     let response, answer;
     try {
       response = await fetch("/api/" + path, body
-        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+        ? { method: "POST", headers: { "Content-Type": photo ? body.type : "application/json" }, body: photo ? body : JSON.stringify(body) } : {});
       answer = await response.json();
     } catch {
       throw new Error("Can't reach the server. Check your connection and try again.");
@@ -85,8 +86,11 @@
     gate.remove();
     document.querySelectorAll("[data-signed-in]").forEach((part) => { part.hidden = false; });
     drawAccount(account);
-    if (account.role === "owner") drawStaff();
-    ["js/admin-data.js", "js/admin.js"].forEach((src) => {
+    const owner = account.role === "owner";
+    if (owner) drawStaff();
+    /* Links that are not for this person go, before admin.js reads the side bar. */
+    document.querySelectorAll("[data-owner]").forEach((link) => { if (owner) link.hidden = false; else link.remove(); });
+    ["js/admin-data.js", "js/admin.js", ...(owner ? ["js/admin-content.js"] : [])].forEach((src) => {
       const script = document.createElement("script");
       script.src = src;
       script.async = false;
@@ -133,17 +137,19 @@
       || '<li class="none">No staff accounts yet.</li>';
   }
 
-  /* One dialog for adding, resetting and removing. */
+  /* One dialog for adding, changing and removing. */
+  V.ask = ask;
   function ask(title, body, action, send) {
     dialog.innerHTML = `<form><h2>${title}</h2>${body}
       <div class="row"><button class="btn" type="submit">${action}</button><button class="btn quiet" type="button">Cancel</button></div></form>`;
     const form = $("form", dialog);
     $(".quiet", form).addEventListener("click", () => dialog.close());
-    onSubmit(form, async (values) => { await send(values); dialog.close(); await drawStaff(); });
+    onSubmit(form, async (values) => { await send(values, form); dialog.close(); });
     dialog.showModal();
+    return form;
   }
   $("#add-staff").addEventListener("click", () => ask("Add a staff account", fields("name", "person", "next"), "Add account",
-    (values) => V.api("staff", { name: values.name, username: values.person, password: values.next })));
+    (values) => V.api("staff", { name: values.name, username: values.person, password: values.next }).then(drawStaff)));
   $("#staff-list").addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -151,10 +157,10 @@
     const person = staff.find((other) => other.id === (reset || remove));
     if (reset) {
       ask("Reset password", `<p>${esc(person.name)} is signed out everywhere and needs the new password to come back.</p>${fields("next")}`,
-        "Save password", (values) => V.api("staff/password", { id: person.id, password: values.next }));
+        "Save password", (values) => V.api("staff/password", { id: person.id, password: values.next }).then(drawStaff));
     } else {
       ask(`Remove ${esc(person.name)}?`, `<p>The account is deleted and signed out straight away.</p><p class="problem" role="alert"></p>`,
-        "Remove account", () => V.api("staff/remove", { id: person.id }));
+        "Remove account", () => V.api("staff/remove", { id: person.id }).then(drawStaff));
     }
   });
 

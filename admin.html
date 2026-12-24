@@ -26,6 +26,7 @@
   <script src="js/config.js"></script>
   <script src="js/menu-data.js"></script>
   <script src="js/content.js"></script>
+  <script src="js/saved-content.js"></script>
   <script src="js/core.js"></script>
   <script src="js/layout.js"></script>
 </head>
@@ -40,6 +41,7 @@
       <a href="#products"><span data-icon="menu"></span>Products</a>
       <a href="#hours"><span data-icon="clock"></span>Busy hours</a>
       <a href="#orders"><span data-icon="receipt"></span>Orders</a>
+      <a href="#website" data-no-period data-owner hidden><span data-icon="edit"></span>Website</a>
       <a href="#accounts" data-no-period><span data-icon="people"></span>Accounts</a>
     </nav>
     <div class="side-foot">
@@ -113,6 +115,21 @@
         <button class="round" type="button" data-page="-1" aria-label="Newer orders"><span data-icon="left"></span></button>
         <button class="round" type="button" data-page="1" aria-label="Older orders"><span data-icon="right"></span></button>
       </div>
+    </section>
+
+    <section data-section="website" hidden>
+      <div class="site-tools">
+        <fieldset id="site-kind"><legend class="sr">What to change</legend><div class="pills">
+          <label class="pill"><input type="radio" name="kind" value="menu" checked><span>Products</span></label>
+          <label class="pill"><input type="radio" name="kind" value="offers"><span>Promos</span></label>
+          <label class="pill"><input type="radio" name="kind" value="news"><span>News</span></label>
+          <label class="pill"><input type="radio" name="kind" value="gallery"><span>Photos</span></label>
+        </div></fieldset>
+        <button class="btn" type="button" id="site-add"></button>
+      </div>
+      <label class="field site-category" id="site-category">Category<select></select></label>
+      <ul class="site-list" id="site-list"></ul>
+      <p class="demo-note" id="site-note" role="status"></p>
     </section>
 
     <section data-section="accounts" hidden>

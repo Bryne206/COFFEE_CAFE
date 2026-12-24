@@ -28,3 +28,17 @@ create table setup_codes (
   created_at timestamptz not null default now()
 );
 insert into setup_codes default values;
+
+-- What the owner changed on the website: menu, offers, news and gallery, one row each.
+-- Until a row exists, the site shows what is in js/menu-data.js and js/content.js.
+create table content (
+  name    text primary key check (name in ('menu', 'offers', 'news', 'gallery')),
+  value   jsonb not null,
+  version int not null default 1
+);
+create table images (
+  id         uuid primary key default gen_random_uuid(),
+  type       text not null,
+  data       bytea not null check (length(data) <= 2097152),
+  created_at timestamptz not null default now()
+);
