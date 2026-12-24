@@ -38,6 +38,8 @@ No page shows a link to it: tap the logo in the footer five times quickly, or op
 
 There is one owner. Under **Accounts**, only the owner can add or remove staff and reset their passwords. Everyone can change their own password. **Website** is for the owner only: add, edit or remove products, promos, news and photos, and the public pages change straight away. Photos are made smaller before they are sent. Ten wrong passwords in a row lock an account for 15 minutes.
 
+**Signing out:** the **Sign out** button is at the bottom of the side bar, and at the top on a phone. An hour without use signs you out by itself. **Sign out other devices**, under Accounts, ends every other sign-in. The owner also sees **Recent activity** there: who signed in, wrong passwords, and changes to staff or the website.
+
 **First owner account, or a lost owner password:** open the `vicann-cafe` project in the [Neon console](https://console.neon.tech), go to Tables, then `setup_codes`, and copy the code. On the sign-in screen choose **I have a setup code**. Each code works once. To make another, run this in Neon's SQL Editor:
 
     insert into setup_codes default values;
@@ -47,6 +49,12 @@ The accounts live in that Neon database. `server/schema.sql` creates the tables,
     neon functions deploy admin --src server/index.mjs
 
 The orders and charts are still samples, made up from the menu and opening hours. **Clear data**, under Orders, empties them in that browser, and **Restore data** brings them back. `js/admin-data.js` explains the shape real orders need. Serve real orders from `server/index.mjs`, so that they are only sent to people who are signed in.
+
+## Security
+
+- `vercel.json` sends the browser rules for every page: only this site's own scripts run, and no other site can put these pages in a frame. Scripts therefore live in `js/`, never inside the HTML. A new outside service (a font, a map, analytics) has to be added to `Content-Security-Policy` there first.
+- `server/index.mjs` checks who is asking on every request, stores passwords only as salted scrypt hashes, and gives the same answer for a wrong name, a wrong password and a locked account.
+- Never put a password, a setup code or the database address in this repository. It is public.
 
 ## Pages
 
