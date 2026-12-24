@@ -17,7 +17,8 @@ create unique index one_owner on accounts (role) where role = 'owner';
 create table sessions (
   token_hash text primary key,
   account_id uuid not null references accounts on delete cascade,
-  expires_at timestamptz not null
+  expires_at timestamptz not null,
+  seen_at    timestamptz not null default now()  -- an hour without use ends the sign-in
 );
 create index on sessions (account_id);
 
@@ -28,6 +29,14 @@ create table setup_codes (
   created_at timestamptz not null default now()
 );
 insert into setup_codes default values;
+
+-- What people did in the admin page, for the owner to read.
+create table events (
+  id   bigint generated always as identity primary key,
+  at   timestamptz not null default now(),
+  who  text not null,
+  what text not null
+);
 
 -- What the owner changed on the website: menu, offers, news and gallery, one row each.
 -- Until a row exists, the site shows what is in js/menu-data.js and js/content.js.

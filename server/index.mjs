@@ -4,7 +4,8 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
-const DAYS = 7, TRIES = 10, COOKIE = "vicann_admin", MOST = 2 * 1024 * 1024;
+/* IDLE: minutes without use before a sign-in ends. js/admin-account.js has the same number. */
+const DAYS = 7, IDLE = 60, TRIES = 10, COOKIE = "vicann_admin", MOST = 2 * 1024 * 1024, SMALL = 16 * 1024;
 const COST = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const derive = promisify(scrypt);
 
@@ -43,9 +44,13 @@ const NOBODY = await hash(randomBytes(16).toString("hex"));
 
 /* ---------- Checking what was sent ---------- */
 const text = (value) => (typeof value === "string" ? value : "");
-function checkPassword(value) {
+/* Refuses the passwords people try first: the cafe's name, the username, runs and repeats. */
+const EASY = /password|passw0rd|qwerty|asdfgh|zxcvbn|letmein|welcome|iloveyou|vicann|coffee|admin|abcdef|012345|123456|987654/g;
+function checkPassword(value, username) {
   const password = text(value);
   if (password.length < 10 || password.length > 200) throw new Refused(400, "Use a password of at least 10 characters.");
+  const rest = password.toLowerCase().replaceAll(username, "").replace(EASY, "");
+  if (rest.length < 6 || new Set(password).size < 5) throw new Refused(400, "That password is easy to guess. Try three or four unrelated words.");
   return password;
 }
 function checkPerson(body) {
@@ -153,8 +158,8 @@ async function start(account) {
 }
 async function signedIn(request) {
   const token = tokenOf(request);
-  const [account] = token ? await sql(`select a.* from sessions s join accounts a on a.id = s.account_id
-    where s.token_hash = $1 and s.expires_at > now()`, sha(token)) : [];
+  const [account] = token ? await sql(`update sessions s set seen_at = now() from accounts a where a.id = s.account_id
+    and s.token_hash = $1 and s.expires_at > now() and s.seen_at > now() - $2::int * interval '1 minute' returning a.*`, sha(token), IDLE) : [];
   if (!account) throw new Refused(401, "Sign in first.");
   return account;
 }
@@ -164,6 +169,10 @@ async function owner(request) {
   return account;
 }
 
+/* The owner's activity list. Kept for 90 days. */
+const note = (who, what) => sql(`with old as (delete from events where at < now() - interval '90 days')
+  insert into events (who, what) values ($1, $2)`, who, what);
+
 /* Counts the try before checking it, so many tries at once cannot slip past the limit. */
 async function verify(username, password, wrong) {
   const [account] = await sql(`update accounts set
@@ -172,11 +181,9 @@ async function verify(username, password, wrong) {
         then now() + interval '15 minutes' end
     where username = $1 and (locked_until is null or locked_until <= now()) returning *`, username, TRIES);
   const right = await matches(password, account ? account.password_hash : NOBODY);
-  if (!account) {
-    const [locked] = await sql("select 1 from accounts where username = $1", username);
-    if (locked) throw new Refused(429, "Too many tries. Wait 15 minutes, then try again.");
-  }
-  if (!account || !right) throw new Refused(400, wrong);
+  if (account && !right && account.failed >= TRIES) await note(account.name, `Locked for 15 minutes after ${TRIES} wrong passwords`);
+  /* The same answer for a wrong password, a locked account and an unknown name, so nobody learns which names exist. */
+  if (!account || !right) throw new Refused(400, `${wrong} After ${TRIES} wrong tries, wait 15 minutes.`);
   await sql("update accounts set failed = 0, locked_until = null where id = $1", account.id);
   return account;
 }
@@ -185,35 +192,51 @@ async function verify(username, password, wrong) {
 const routes = {
   "GET /api/me": async (request) => [{ account: shown(await signedIn(request)) }],
 
-  "POST /api/login": async (request, body) =>
-    start(await verify(text(body.username).trim().toLowerCase(), text(body.password).slice(0, 200), "Wrong username or password.")),
+  "POST /api/login": async (request, body) => {
+    const account = await verify(text(body.username).trim().toLowerCase(), text(body.password).slice(0, 200), "Wrong username or password.");
+    const wrong = account.failed - 1;
+    await note(account.name, "Signed in" + (wrong > 0 ? ` after ${wrong} wrong password${wrong > 1 ? "s" : ""}` : ""));
+    return start(account);
+  },
 
   "POST /api/logout": async (request) => {
     await sql("delete from sessions where token_hash = $1", sha(tokenOf(request)));
     return [{}, cookie("", 0)];
   },
+  "POST /api/logout/others": async (request) => {
+    const account = await signedIn(request);
+    await sql("delete from sessions where account_id = $1 and token_hash <> $2", account.id, sha(tokenOf(request)));
+    await note(account.name, "Signed out their other devices");
+    return [{}];
+  },
 
   /* Creates the owner, or replaces their details when they lost the password. Uses up the code. */
   "POST /api/setup": async (request, body) => {
     const { username, name } = checkPerson(body);
-    const password = await hash(checkPassword(body.password));
+    const code = text(body.code).trim().toLowerCase(), BAD = "That setup code is wrong or already used.";
+    checkPassword(body.password, username);
+    const [known] = await sql("select 1 from setup_codes where code = $1", code);
+    if (!known) throw new Refused(400, BAD);
+    const password = await hash(body.password);
     const [account] = await sql(`with used as (delete from setup_codes where code = $1 returning 1),
       saved as (insert into accounts (username, name, role, password_hash) select $2, $3, 'owner', $4 from used
         on conflict (role) where role = 'owner' do update set username = excluded.username, name = excluded.name,
           password_hash = excluded.password_hash, failed = 0, locked_until = null returning *),
       ended as (delete from sessions using saved where account_id = saved.id)
-      select * from saved`, text(body.code).trim().toLowerCase(), username, name, password);
-    if (!account) throw new Refused(400, "That setup code is wrong or already used.");
+      select * from saved`, code, username, name, password);
+    if (!account) throw new Refused(400, BAD);
+    await note(account.name, "Set up the owner account with a setup code");
     return start(account);
   },
 
   /* Changes your own password and signs out your other devices. */
   "POST /api/password": async (request, body) => {
     const account = await signedIn(request);
-    const next = checkPassword(body.next);
+    const next = checkPassword(body.next, account.username);
     await verify(account.username, text(body.current).slice(0, 200), "Your current password is not right.");
     await sql(`with saved as (update accounts set password_hash = $2 where id = $1)
       delete from sessions where account_id = $1 and token_hash <> $3`, account.id, await hash(next), sha(tokenOf(request)));
+    await note(account.name, "Changed their password");
     return [{}];
   },
 
@@ -222,26 +245,35 @@ const routes = {
     return [{ staff: await sql("select id, username, name from accounts where role = 'staff' order by name, username") }];
   },
   "POST /api/staff": async (request, body) => {
-    await owner(request);
+    const boss = await owner(request);
     const { username, name } = checkPerson(body);
     await sql("insert into accounts (username, name, role, password_hash) values ($1, $2, 'staff', $3)",
-      username, name, await hash(checkPassword(body.password)));
+      username, name, await hash(checkPassword(body.password, username)));
+    await note(boss.name, `Added ${name} to the staff`);
     return [{}];
   },
   /* Also signs that person out everywhere. */
   "POST /api/staff/password": async (request, body) => {
-    await owner(request);
+    const boss = await owner(request);
+    const [person] = await sql("select username from accounts where id = $1 and role = 'staff'", checkId(body.id));
+    if (!person) throw new Refused(404, "That staff account no longer exists.");
     const [saved] = await sql(`with saved as (update accounts set password_hash = $2, failed = 0, locked_until = null
-        where id = $1 and role = 'staff' returning id),
+        where id = $1 and role = 'staff' returning id, name),
       ended as (delete from sessions using saved where account_id = saved.id)
-      select id from saved`, checkId(body.id), await hash(checkPassword(body.password)));
+      select name from saved`, body.id, await hash(checkPassword(body.password, person.username)));
     if (!saved) throw new Refused(404, "That staff account no longer exists.");
+    await note(boss.name, `Reset the password of ${saved.name}`);
     return [{}];
   },
   "POST /api/staff/remove": async (request, body) => {
-    await owner(request);
-    await sql("delete from accounts where id = $1 and role = 'staff'", checkId(body.id));
+    const boss = await owner(request);
+    const [gone] = await sql("delete from accounts where id = $1 and role = 'staff' returning name", checkId(body.id));
+    if (gone) await note(boss.name, `Removed ${gone.name} from the staff`);
     return [{}];
+  },
+  "GET /api/activity": async (request) => {
+    await owner(request);
+    return [{ events: await sql("select extract(epoch from at)::int as at, who, what from events order by id desc limit 50") }];
   },
 
   /* Public: the website reads this. "versions" tells the admin page what it is changing. */
@@ -254,13 +286,14 @@ const routes = {
   },
   /* Saves one list, unless another device changed it first. Then drops photos nothing uses. */
   "POST /api/content": async (request, body) => {
-    await owner(request);
+    const boss = await owner(request);
     need(Object.hasOwn(content, text(body.name)), "Nothing to save.");
     const value = content[body.name](body.value);
     const [saved] = await sql(`insert into content as c (name, value) values ($1, $2::jsonb)
       on conflict (name) do update set value = excluded.value, version = c.version + 1 where c.version = $3::int
       returning version`, body.name, JSON.stringify(value), Number(body.version) || 0);
     if (!saved) throw new Refused(409, "This was changed on another device. Reload the page, then try again.");
+    await note(boss.name, `Changed the ${{ menu: "products", offers: "promos", news: "news", gallery: "photos" }[body.name]} on the website`);
     await sql(`delete from images i where created_at < now() - interval '1 day'
       and not exists (select 1 from content where value::text like '%/api/images/' || i.id || '"%')`);
     return [{}];
@@ -273,12 +306,24 @@ const routes = {
   }
 };
 
+/* Stops reading as soon as too much has been sent, whatever length was announced. */
+async function read(request, most) {
+  const parts = [];
+  let size = 0;
+  for await (const part of request.body || []) {
+    size += part.length;
+    if (size > most) throw new Refused(413, most === MOST ? "That is too large. Use a photo under 2 MB." : "That is too much text.");
+    parts.push(part);
+  }
+  return Buffer.concat(parts);
+}
+
 /* Public. A photo never changes, so browsers may keep it. */
 async function picture(id) {
   const [found] = await sql("select type, encode(data, 'base64') as data from images where id = $1", id);
   if (!found) throw new Refused(404, "Not found.");
   return new Response(Buffer.from(found.data, "base64"), {
-    headers: { "Content-Type": found.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" }
+    headers: { "Content-Type": found.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox" }
   });
 }
 
@@ -286,7 +331,7 @@ export default {
   async fetch(request) {
     const reply = (status, body, setCookie) => new Response(JSON.stringify(body), {
       status,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...(setCookie && { "Set-Cookie": setCookie }) }
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...(setCookie && { "Set-Cookie": setCookie }) }
     });
     try {
       const { pathname } = new URL(request.url);
@@ -299,9 +344,12 @@ export default {
         /* Other sites cannot send JSON or photos here without permission, which they never get. */
         const type = request.headers.get("content-type") || "", isPhoto = pathname === "/api/images";
         if (!type.startsWith(isPhoto ? "image/" : "application/json")) throw new Refused(415, "Not the expected kind of data.");
-        if (Number(request.headers.get("content-length")) > MOST) throw new Refused(413, "That photo is too large. Use one under 2 MB.");
-        const bytes = Buffer.from(await request.arrayBuffer());
-        if (bytes.length > MOST) throw new Refused(413, "That photo is too large. Use one under 2 MB.");
+        /* Browsers say which site a request comes from. Only this one may change anything. */
+        const from = request.headers.get("sec-fetch-site");
+        if (from && from !== "same-origin") throw new Refused(403, "Open the admin page to do that.");
+        const large = isPhoto || pathname === "/api/content";
+        if (large) await owner(request);
+        const bytes = await read(request, large ? MOST : SMALL);
         try { body = isPhoto ? bytes : JSON.parse(bytes); } catch { body = null; }
         if (!body || typeof body !== "object") throw new Refused(400, "Send JSON.");
       }
