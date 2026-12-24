@@ -12,7 +12,7 @@
         <p class="when">${esc(offer.when)}</p>
         <a class="btn" href="${offer.link}">Order for it</a>
       </div>
-    </article>`).join("");
+    </article>`).join("") || '<p class="wrap">No offers right now. Look again soon.</p>';
   $("#news").innerHTML = V.news.map((post) => `
     <article>
       <img src="${post.image}" alt="" loading="lazy">

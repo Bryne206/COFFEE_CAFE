@@ -22,10 +22,11 @@
     left: '<path d="m14.5 5-7 7 7 7"/>',
     right: '<path d="m9.5 5 7 7-7 7"/>',
     pause: '<path d="M9 6v12M15 6v12"/>',
-    /* These four are for the admin page. */
+    /* These five are for the admin page. */
     chart: '<path d="M4 20h16M7 16.500V11M12 16.500V5M17 16.500V8"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
     receipt: '<path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6"/>',
+    edit: '<path d="M4 20h4L19.500 8.500l-4-4L4 16zM13 7l4 4"/>',
     people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.500c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 14.400c2.200.7 3.500 2.500 3.500 5.100"/>',
     play: '<path d="M8 5.500v13l10.5-6.500z"/>'
   };

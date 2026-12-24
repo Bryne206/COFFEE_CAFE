@@ -1,6 +1,6 @@
 # VicAnn Cafe
 
-A static website for VicAnn Cafe, in plain HTML, CSS and JavaScript, with no build step or framework. Only the admin page uses a database, for its accounts.
+A static website for VicAnn Cafe, in plain HTML, CSS and JavaScript, with no build step or framework. A small database holds the admin accounts and what the owner changes on the site.
 
 ## Run it
 
@@ -23,11 +23,12 @@ Checkout, table booking, the message form and the help button all use it. Clear 
 | To change | Edit |
 | --- | --- |
 | WhatsApp number, hours, address, map, currency, social links | `js/config.js` |
-| Menu items, prices, sizes, milks and extras | `js/menu-data.js` |
-| Offers, news, quotes, gallery, home page line-up, help answers | `js/content.js` |
+| Products, promos, news and Our story photos | The **Website** section of the admin page |
+| Sizes, milks and extras | `js/menu-data.js` |
+| Quotes, home page line-up, help answers | `js/content.js` |
 | Colors and layout | `css/style.css` (colors are at the top), and `css/admin.css` for the admin page |
 
-Offers, news and quotes are samples. After replacing them, set the matching value in `VICANN.sample` to `false` to remove the "sample" notes.
+The menu, offers, news and gallery in `js/menu-data.js` and `js/content.js` are the starting point. They show until the owner saves that list in the admin page, and to first-time visitors when the database cannot be reached. Saving the promos or news removes their "sample" note. For the quotes, set `VICANN.sample.quotes` to `false`.
 
 Offers apply themselves in the cart during the days and hours set for them, in the cafe's time zone.
 
@@ -35,7 +36,7 @@ Offers apply themselves in the cart during the days and hours set for them, in t
 
 No page shows a link to it: tap the logo in the footer five times quickly, or open `admin.html`. It asks for a username and password.
 
-There is one owner. Under **Accounts**, only the owner can add or remove staff and reset their passwords. Everyone can change their own password. Ten wrong passwords in a row lock an account for 15 minutes.
+There is one owner. Under **Accounts**, only the owner can add or remove staff and reset their passwords. Everyone can change their own password. **Website** is for the owner only: add, edit or remove products, promos, news and photos, and the public pages change straight away. Photos are made smaller before they are sent. Ten wrong passwords in a row lock an account for 15 minutes.
 
 **First owner account, or a lost owner password:** open the `vicann-cafe` project in the [Neon console](https://console.neon.tech), go to Tables, then `setup_codes`, and copy the code. On the sign-in screen choose **I have a setup code**. Each code works once. To make another, run this in Neon's SQL Editor:
 

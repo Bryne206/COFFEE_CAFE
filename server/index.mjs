@@ -1,10 +1,10 @@
-/* Sign-in and staff accounts for the admin page.
+/* Sign-in, staff accounts and website content for the admin page.
    Runs as a Neon Function next to the database; vercel.json sends /api/ here.
    Every rule about who may do what is checked in this file, not in the page. */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
-const DAYS = 7, TRIES = 10, COOKIE = "vicann_admin";
+const DAYS = 7, TRIES = 10, COOKIE = "vicann_admin", MOST = 2 * 1024 * 1024;
 const COST = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const derive = promisify(scrypt);
 
@@ -60,6 +60,85 @@ const checkId = (value) => {
   if (!/^[0-9a-f-]{36}$/.test(text(value))) throw new Refused(400, "Choose a staff account.");
   return value;
 };
+
+/* ---------- Website content: only the expected fields, in the expected shape ---------- */
+const need = (ok, message) => { if (!ok) throw new Refused(400, message); };
+const words = (value, max, label) => {
+  const clean = text(value).trim();
+  need(clean && clean.length <= max, `${label}: write 1 to ${max} characters.`);
+  return clean;
+};
+const id = (value) => { need(/^[a-z0-9-]{1,60}$/.test(text(value)), "Something in the list has no valid id."); return value; };
+const image = (value) => {
+  need(/^(images\/[\w/-]+\.webp|\/api\/images\/[0-9a-f-]{36})$/.test(text(value)), "Choose a photo.");
+  return value;
+};
+const link = (value) => { need(/^[a-z]+\.html(#[a-z0-9-]+)?$/.test(text(value)), "Choose where the link goes."); return value; };
+const list = (value, min, max, message) => { need(Array.isArray(value) && value.length >= min && value.length <= max, message); return value; };
+const some = (value, allowed, message) => {
+  list(value, 0, 20, message);
+  return allowed.filter((one) => value.includes(one));
+};
+const unique = (entries) => need(new Set(entries.map((entry) => entry.id)).size === entries.length, "Two entries have the same id.");
+const DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+const content = {
+  menu(value) {
+    const menu = list(value, 1, 30, "Keep at least one product.").map((category) => ({
+      id: id(category?.id), title: words(category.title, 40, "Category"),
+      items: list(category.items, 1, 100, "A category has no products, or too many.").map((item) => {
+        const price = Math.round(item?.price * 100) / 100;
+        need(price >= 0 && price <= 100000, "Enter a price.");
+        need(["hot", "iced", "food"].includes(item.temp), "Choose hot, iced or food.");
+        return {
+          id: id(item.id), name: words(item.name, 60, "Name"), description: words(item.description, 200, "Description"),
+          price, image: image(item.image), ...(item.cutout === true && { cutout: true }), temp: item.temp,
+          options: some(item.options, ["size", "shots", "milk", "extras", "ice", "warm"], "Choose the options again.")
+        };
+      })
+    }));
+    unique(menu);
+    unique(menu.flatMap((category) => category.items));
+    return menu;
+  },
+  offers(value) {
+    const offers = list(value, 0, 30, "That is too many promos.").map((offer) => {
+      const days = some(offer?.days, DAY_NAMES, "Choose the days."), { from, to, type } = offer;
+      const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+      need(days.length, "Choose at least one day.");
+      need(time.test(from) && time.test(to) && from < to, "The end time must be after the start time.");
+      const clean = {
+        id: id(offer.id), title: words(offer.title, 60, "Title"), text: words(offer.text, 200, "Text"), when: words(offer.when, 120, "When"),
+        image: image(offer.image), ...(offer.cutout === true && { cutout: true }), link: link(offer.link), days, from, to, type
+      };
+      if (type === "percent") {
+        need(Number.isInteger(offer.percent) && offer.percent >= 1 && offer.percent <= 100, "Enter a discount from 1 to 100%.");
+        return { ...clean, percent: offer.percent, categories: list(offer.categories, 1, 30, "Choose at least one category.").map(id) };
+      }
+      need(type === "free", "Choose what the promo gives.");
+      need(Number.isInteger(offer.drinksNeeded) && offer.drinksNeeded >= 1 && offer.drinksNeeded <= 20, "Enter 1 to 20 drinks.");
+      return { ...clean, freeItem: id(offer.freeItem), drinksNeeded: offer.drinksNeeded };
+    });
+    unique(offers);
+    return offers;
+  },
+  news: (value) => list(value, 0, 30, "That is too many news posts.").map((post) => ({
+    title: words(post?.title, 80, "Title"), text: words(post.text, 400, "Text"), image: image(post.image),
+    link: link(post.link), linkText: words(post.linkText, 40, "Link")
+  })),
+  gallery: (value) => list(value, 1, 40, "Keep at least one photo.").map((photo) => ({
+    src: image(photo?.src), alt: words(photo.alt, 160, "Description")
+  }))
+};
+
+/* The kinds of picture browsers send, by their first bytes. */
+function pictureType(bytes) {
+  const start = bytes.toString("latin1", 0, 12);
+  if (start.startsWith("RIFF") && start.endsWith("WEBP")) return "image/webp";
+  if (start.startsWith("\x89PNG")) return "image/png";
+  if (start.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  throw new Refused(400, "Use a JPG, PNG or WebP photo.");
+}
 
 /* ---------- Sessions ---------- */
 const cookie = (token, seconds) => `${COOKIE}=${token}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${seconds}`;
@@ -163,8 +242,45 @@ const routes = {
     await owner(request);
     await sql("delete from accounts where id = $1 and role = 'staff'", checkId(body.id));
     return [{}];
+  },
+
+  /* Public: the website reads this. "versions" tells the admin page what it is changing. */
+  "GET /api/content": async () => {
+    const rows = await sql("select name, value::text as value, version from content order by name");
+    return [{
+      ...Object.fromEntries(rows.map((row) => [row.name, JSON.parse(row.value)])),
+      versions: Object.fromEntries(rows.map((row) => [row.name, Number(row.version)]))
+    }];
+  },
+  /* Saves one list, unless another device changed it first. Then drops photos nothing uses. */
+  "POST /api/content": async (request, body) => {
+    await owner(request);
+    need(Object.hasOwn(content, text(body.name)), "Nothing to save.");
+    const value = content[body.name](body.value);
+    const [saved] = await sql(`insert into content as c (name, value) values ($1, $2::jsonb)
+      on conflict (name) do update set value = excluded.value, version = c.version + 1 where c.version = $3::int
+      returning version`, body.name, JSON.stringify(value), Number(body.version) || 0);
+    if (!saved) throw new Refused(409, "This was changed on another device. Reload the page, then try again.");
+    await sql(`delete from images i where created_at < now() - interval '1 day'
+      and not exists (select 1 from content where value::text like '%/api/images/' || i.id || '"%')`);
+    return [{}];
+  },
+  "POST /api/images": async (request, bytes) => {
+    await owner(request);
+    const [saved] = await sql("insert into images (type, data) values ($1, decode($2, 'base64')) returning id",
+      pictureType(bytes), bytes.toString("base64"));
+    return [{ image: "/api/images/" + saved.id }];
   }
 };
+
+/* Public. A photo never changes, so browsers may keep it. */
+async function picture(id) {
+  const [found] = await sql("select type, encode(data, 'base64') as data from images where id = $1", id);
+  if (!found) throw new Refused(404, "Not found.");
+  return new Response(Buffer.from(found.data, "base64"), {
+    headers: { "Content-Type": found.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" }
+  });
+}
 
 export default {
   async fetch(request) {
@@ -173,13 +289,20 @@ export default {
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...(setCookie && { "Set-Cookie": setCookie }) }
     });
     try {
-      const route = routes[request.method + " " + new URL(request.url).pathname];
+      const { pathname } = new URL(request.url);
+      const photo = request.method === "GET" && pathname.match(/^\/api\/images\/([0-9a-f-]{36})$/);
+      if (photo) return await picture(photo[1]);
+      const route = routes[request.method + " " + pathname];
       if (!route) throw new Refused(404, "Not found.");
       let body = {};
       if (request.method === "POST") {
-        /* Other sites cannot send JSON here without permission, which they never get. */
-        if (!(request.headers.get("content-type") || "").startsWith("application/json")) throw new Refused(415, "Send JSON.");
-        body = await request.json().catch(() => null);
+        /* Other sites cannot send JSON or photos here without permission, which they never get. */
+        const type = request.headers.get("content-type") || "", isPhoto = pathname === "/api/images";
+        if (!type.startsWith(isPhoto ? "image/" : "application/json")) throw new Refused(415, "Not the expected kind of data.");
+        if (Number(request.headers.get("content-length")) > MOST) throw new Refused(413, "That photo is too large. Use one under 2 MB.");
+        const bytes = Buffer.from(await request.arrayBuffer());
+        if (bytes.length > MOST) throw new Refused(413, "That photo is too large. Use one under 2 MB.");
+        try { body = isPhoto ? bytes : JSON.parse(bytes); } catch { body = null; }
         if (!body || typeof body !== "object") throw new Refused(400, "Send JSON.");
       }
       const [answer, setCookie] = await route(request, body);
