@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Admin | VicAnn Cafe</title>
-  <meta name="description" content="Sales and order charts for VicAnn Cafe, shown with sample data.">
+  <meta name="description" content="Sales, orders and accounts for VicAnn Cafe. Sign in to see them.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f7ede2">
   <link rel="icon" href="images/icons/favicon.png">
@@ -31,13 +31,16 @@
 </head>
 <body class="admin">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="side">
+  <div class="gate" id="gate" hidden></div>
+
+  <div class="side" data-signed-in hidden>
     <a class="wordmark" href="#overview" aria-label="VicAnn Cafe admin, overview"><span>VicAnn</span><img src="images/logo.webp" alt="" width="284" height="400"><span>Cafe</span></a>
     <nav aria-label="Admin">
       <a href="#overview"><span data-icon="chart"></span>Overview</a>
       <a href="#products"><span data-icon="menu"></span>Products</a>
       <a href="#hours"><span data-icon="clock"></span>Busy hours</a>
       <a href="#orders"><span data-icon="receipt"></span>Orders</a>
+      <a href="#accounts" data-no-period><span data-icon="people"></span>Accounts</a>
     </nav>
     <div class="side-foot">
       <a class="back" href="index.html"><span data-icon="left"></span><span>View website</span></a>
@@ -47,7 +50,7 @@
     </div>
   </div>
 
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" data-signed-in hidden>
     <header class="bar">
       <div>
         <h1 id="title">Overview</h1>
@@ -111,11 +114,22 @@
         <button class="round" type="button" data-page="1" aria-label="Older orders"><span data-icon="right"></span></button>
       </div>
     </section>
+
+    <section data-section="accounts" hidden>
+      <div class="accounts">
+        <div id="staff" hidden>
+          <div class="pair-head"><h2>Staff</h2><button class="btn" type="button" id="add-staff">Add staff</button></div>
+          <ul id="staff-list"></ul>
+        </div>
+        <div id="you"></div>
+      </div>
+    </section>
   </main>
 
+  <dialog class="account-dialog" id="account-dialog"></dialog>
   <div class="tip" id="tip" role="status" hidden></div>
-  <noscript><p class="noscript">Turn on JavaScript to see the charts.</p></noscript>
-  <script src="js/admin-data.js"></script>
-  <script src="js/admin.js"></script>
+  <noscript><p class="noscript">Turn on JavaScript to sign in.</p></noscript>
+  <!-- Loads admin-data.js and admin.js after signing in. -->
+  <script src="js/admin-account.js"></script>
 </body>
 </html>

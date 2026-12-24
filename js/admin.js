@@ -1,4 +1,4 @@
-/* The admin page: adds up the orders of a period and draws the charts.
+/* The admin page, after signing in (admin-account.js): adds up the orders of a period and draws the charts.
    Each section in the side bar has its own address, such as admin.html#orders.
    The charts are plain HTML, so they stretch with the page. */
 (function () {
@@ -278,6 +278,7 @@
     links.forEach((a) => (a === link ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     document.querySelectorAll("[data-section]").forEach((part) => { part.hidden = "#" + part.dataset.section !== link.hash; });
     $("#title").textContent = link.textContent.trim();
+    $("#range").hidden = $("#dates").hidden = "noPeriod" in link.dataset;
     point(null);
     scrollTo({ top: 0, behavior: "instant" });
   }

@@ -1,6 +1,6 @@
 # VicAnn Cafe
 
-A static website for VicAnn Cafe, in plain HTML, CSS and JavaScript. There is no database, build step or framework.
+A static website for VicAnn Cafe, in plain HTML, CSS and JavaScript, with no build step or framework. Only the admin page uses a database, for its accounts.
 
 ## Run it
 
@@ -8,7 +8,7 @@ Open `index.html` in a browser. To try the install-as-an-app feature, serve the 
 
     python3 -m http.server
 
-Any static host works (Vercel, Netlify, GitHub Pages). Upload the folder as it is.
+Any static host works (Vercel, Netlify, GitHub Pages). Upload the folder as it is. The admin sign-in also needs `/api/` sent to the server, which `vercel.json` does on Vercel.
 
 ## Orders on WhatsApp
 
@@ -33,9 +33,19 @@ Offers apply themselves in the cart during the days and hours set for them, in t
 
 ## Admin page
 
-Open `admin.html`. The side bar has an overview, products, busy hours and orders. No page shows a link to it: tap the logo in the footer five times quickly to get there. That only hides the way in, since the address still opens for anyone. It has no login, because everything on it is sample data made up from the menu and opening hours. **Clear data**, under Orders, empties the page in that browser, and **Restore data** brings the samples back.
+No page shows a link to it: tap the logo in the footer five times quickly, or open `admin.html`. It asks for a username and password.
 
-Real numbers need somewhere to save orders and a login to protect them. `js/admin-data.js` explains the shape the page expects.
+There is one owner. Under **Accounts**, only the owner can add or remove staff and reset their passwords. Everyone can change their own password. Ten wrong passwords in a row lock an account for 15 minutes.
+
+**First owner account, or a lost owner password:** open the `vicann-cafe` project in the [Neon console](https://console.neon.tech), go to Tables, then `setup_codes`, and copy the code. On the sign-in screen choose **I have a setup code**. Each code works once. To make another, run this in Neon's SQL Editor:
+
+    insert into setup_codes default values;
+
+The accounts live in that Neon database. `server/schema.sql` creates the tables, and `server/index.mjs` checks every request. It runs as a Neon Function with the slug `admin`, and a change to it has to be deployed there, separately from the site:
+
+    neon functions deploy admin --src server/index.mjs
+
+The orders and charts are still samples, made up from the menu and opening hours. **Clear data**, under Orders, empties them in that browser, and **Restore data** brings them back. `js/admin-data.js` explains the shape real orders need. Serve real orders from `server/index.mjs`, so that they are only sent to people who are signed in.
 
 ## Pages
 

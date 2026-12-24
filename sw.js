@@ -1,6 +1,6 @@
 /* Lets the site install as an app and open without a connection.
    It always tries the network first, so edits show up straight away. */
-const CACHE = "vicann-1";
+const CACHE = "vicann-2";
 const SHELL = [
   "index.html", "menu.html", "offers.html", "story.html", "visit.html", "checkout.html",
   "css/style.css", "fonts/geist-latin-wght-normal.woff2", "images/logo.webp",
@@ -20,7 +20,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
+  const url = new URL(request.url);
+  /* Accounts are never kept on the device. */
+  if (request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
