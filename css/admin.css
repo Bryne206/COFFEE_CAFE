@@ -1,0 +1,128 @@
+/* The admin page. Colors, type and buttons come from style.css. */
+:root {
+  --sales-bg: #f1cc95;
+  --sales-soft: #5b4026;
+  --column: #3a2314;
+  --column-on: #8a4410;
+  --bar: #b0601a;
+  --bar-on: #8a4410;
+  --heat-low: #f3dfc4;
+  --heat-mid: #cf8a45;
+  --heat-high: #6b340d;
+}
+:root[data-theme="dark"] {
+  --sales-bg: #4a2e12;
+  --sales-soft: #e3c8a6;
+  --column: #f0b05a;
+  --column-on: #ffd9a0;
+  --bar: #cc7f2c;
+  --bar-on: #f0b05a;
+  --heat-low: #38230f;
+  --heat-mid: #a5672a;
+  --heat-high: #ffd08a;
+}
+.admin h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); }
+.admin .top-tools { gap: 14px; }
+.sample-tag { padding: 5px 14px; border-radius: 99px; background: var(--caramel); color: var(--on-caramel); font-size: .92rem; font-weight: 550; white-space: nowrap; }
+
+/* ---------- Sales: columns standing on the counter ---------- */
+.sales { background: var(--sales-bg); }
+.sales-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; padding-block: clamp(24px, 3.5vw, 52px) clamp(28px, 3vw, 44px); }
+.sales h1 { font-size: 1.5rem; letter-spacing: -.03em; }
+.sales-total { margin: 4px 0 14px -.04em; font-size: clamp(4.2rem, 12vw, 10.5rem); font-weight: 500; letter-spacing: -.045em; line-height: .9; }
+#change { font-size: 1.1rem; }
+#range p { margin-top: 10px; color: var(--sales-soft); }
+.sales .pill span { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.sales .pill input:checked + span { border-color: var(--button); }
+
+.columns { --axis: 58px; position: relative; }
+.grid { position: absolute; inset: 0 var(--gutter); pointer-events: none; }
+.grid span { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); color: var(--sales-soft); font-size: .82rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.grid span:not(:empty) { padding-top: 5px; }
+.grid span:first-child { border: 0; }
+.plot { position: relative; display: flex; height: clamp(230px, 34vh, 380px); margin-left: var(--axis); }
+.slot { position: relative; flex: 1; display: grid; justify-items: center; align-items: end; }
+.slot i { position: relative; width: min(24px, calc(100% - 2px)); border-radius: 4px 4px 0 0; background: var(--column); }
+.slot.on i { background: var(--column-on); }
+.slot b { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; font-size: .92rem; font-style: normal; font-weight: 600; line-height: 1; }
+.counter { background: var(--counter-top); color: #fff6ea; }
+.dates { display: flex; min-height: 46px; margin-left: 58px; align-items: center; font-size: .88rem; }
+.dates span { flex: 1; display: flex; justify-content: center; width: 0; white-space: nowrap; }
+
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 22px 32px; padding: 26px var(--gutter) 30px; background: var(--counter); color: var(--on-counter); }
+.stats dt { color: var(--on-counter-soft); }
+.stats dd { font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.15; }
+
+.sample-note { max-width: 62ch; margin-top: 28px; color: var(--soft); }
+.as-table { margin-top: 16px; }
+.as-table summary { width: fit-content; padding: 10px 0; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.scroll { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.admin th, .admin td { padding: 11px 24px 11px 0; border-bottom: 1.5px solid var(--line); font-weight: 400; text-align: left; white-space: nowrap; }
+.admin thead th { color: var(--soft); }
+.as-table table { width: auto; min-width: min(100%, 520px); }
+.as-table :is(th, td):not(:first-child), #orders :is(th, td):last-child { padding-right: 0; text-align: right; }
+.as-table :is(th, td):not(:first-child) { padding-left: 24px; }
+
+/* ---------- Best sellers and categories ---------- */
+.sellers { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px clamp(36px, 6vw, 110px); padding-block: clamp(52px, 6vw, 92px); }
+.bars { display: grid; gap: 4px; margin-top: 22px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 7px 16px; padding-block: 8px; }
+.bars li:has(.thumb) { grid-template-columns: 58px minmax(0, 1fr) auto; }
+.bars .thumb { width: 58px; height: 58px; }
+.bar-name { font-weight: 550; line-height: 1.25; }
+.bar-value { font-variant-numeric: tabular-nums; line-height: 1.25; }
+.bar { grid-column: -3 / -1; height: 14px; }
+.bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); }
+.on .bar i { background: var(--bar-on); }
+
+/* ---------- Busiest hours ---------- */
+.hours p { margin-top: 12px; }
+.heat { display: grid; grid-template-columns: 116px repeat(var(--hours), minmax(0, 1fr)); gap: 2px; margin-top: 26px; }
+.heat i { height: 40px; background: color-mix(in oklab, var(--heat-mid) calc(var(--heat) * 2), var(--heat-low)); }
+/* Two steps, light to middle and middle to dark, so quiet hours still differ. */
+@supports (width: clamp(0%, 1%, 2%)) {
+  .heat i { background: color-mix(in oklab, var(--heat-high) clamp(0%, (var(--heat) - 50%) * 2, 100%), color-mix(in oklab, var(--heat-mid) clamp(0%, var(--heat) * 2, 100%), var(--heat-low))); }
+}
+.heat i.shut { background: none; }
+.heat i.on { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+.heat-day { align-self: center; }
+.heat-closed { grid-column: 2 / -1; padding: 8px 0; color: var(--soft); }
+.heat-hour { padding-top: 6px; color: var(--soft); font-size: .88rem; white-space: nowrap; }
+.heat-key { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: .92rem; }
+.heat-key i { width: 150px; height: 12px; background: linear-gradient(90deg in oklab, var(--heat-low), var(--heat-mid), var(--heat-high)); }
+
+.latest { padding-block: clamp(52px, 6vw, 92px); }
+.latest-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+#orders td:nth-child(3) { min-width: 260px; white-space: normal; }
+
+.tip { position: fixed; top: 0; left: 0; z-index: 40; display: grid; max-width: 260px; padding: 10px 14px; border-radius: 10px; background: var(--counter); color: var(--on-counter-soft); font-size: .92rem; line-height: 1.4; pointer-events: none; }
+.tip strong { color: var(--on-counter); font-size: 1.15rem; font-weight: 600; }
+[data-theme="dark"] .tip { outline: 1px solid var(--line); }
+
+@media (max-width: 820px) {
+  :root { --tabs: 0px; }
+  .admin .top { grid-template-columns: 1fr auto auto; gap: 12px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .sellers { grid-template-columns: minmax(0, 1fr); }
+  .heat { grid-template-columns: 42px repeat(var(--hours), minmax(0, 1fr)); }
+  .heat i { height: 34px; }
+  .heat-day span { display: none; }
+  .heat-hour { font-size: .74rem; }
+  .heat-hour:nth-last-child(4n + 3) { visibility: hidden; }
+  .dates[data-days="91"] span:not(:nth-child(3n + 1)) { visibility: hidden; }
+}
+@media (max-width: 620px) {
+  /* Each order becomes a small receipt: number and total, items, then when and how. */
+  #orders thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #orders table, #orders tbody { display: block; }
+  #orders tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding-block: 14px; border-bottom: 1.5px solid var(--line); }
+  #orders :is(tbody th, td) { min-width: 0; padding: 0; border: 0; }
+  #orders tbody th, #orders td:last-child { font-weight: 550; }
+  #orders td:last-child { grid-area: 1 / 2; }
+  #orders td:nth-child(3) { grid-area: 2 / 1 / auto / -1; }
+  #orders td:is(:nth-child(2), :nth-child(4)) { grid-row: 3; color: var(--soft); }
+}
+@media (max-width: 480px) {
+  .admin .wordmark span { display: none; }
+}

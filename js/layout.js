@@ -26,6 +26,15 @@
   };
   V.icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
+  /* The light and dark button. */
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-theme-toggle]")) return;
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    V.store.set("theme", root.dataset.theme);
+    document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === "dark" ? "#1d120a" : "#f7ede2";
+  });
+
   const PAGES = [
     ["home", "index.html", "Home"],
     ["menu", "menu.html", "Menu"],
