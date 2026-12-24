@@ -95,7 +95,10 @@
       this.innerHTML = `
         <footer class="foot">
           <div class="foot-top">
-            <p class="foot-line">Where every sip tells a story.</p>
+            <div>
+              <img class="foot-logo" src="images/logo.webp" alt="" width="284" height="400" draggable="false">
+              <p class="foot-line">Where every sip tells a story.</p>
+            </div>
             <nav aria-label="Footer">${links("")}</nav>
             <div class="foot-info">
               <p>${address.map(V.esc).join("<br>")}</p>
@@ -109,6 +112,15 @@
           <p class="foot-small">© ${new Date().getFullYear()} VicAnn Cafe</p>
         </footer>
         <button class="help-button" type="button" data-open-help aria-label="Help">${V.icon("chat")}<span>Help</span></button>`;
+
+      /* Five quick taps on the logo open the admin page. This only hides the way in:
+         anyone who knows the address can still open it. */
+      let taps = 0, timer;
+      this.querySelector(".foot-logo").addEventListener("click", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { taps = 0; }, 1500);
+        if (++taps === 5) { taps = 0; location.href = "admin.html"; }
+      });
     }
   });
 })();
