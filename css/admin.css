@@ -41,7 +41,6 @@ body.admin { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-hei
 .bar h1 { font-size: 2rem; }
 .bar p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 5px; color: var(--soft); }
 .admin main > section { margin-top: 20px; }
-.sample-tag { padding: 2px 12px; border-radius: 99px; background: var(--caramel); color: var(--on-caramel); font-size: .88rem; font-weight: 550; }
 
 /* ---------- Overview ---------- */
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -99,6 +98,9 @@ span.bar { display: block; height: 8px; }
 .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); }
 .on .bar i { background: var(--bar-on); }
 
+.none { padding-block: 12px; color: var(--soft); }
+.sales .none { padding: 0 18px 22px; color: var(--sales-soft); }
+
 /* ---------- Products ---------- */
 .products { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: clamp(24px, 4vw, 52px); align-items: start; }
 #categories { display: grid; gap: 4px; }
@@ -129,7 +131,7 @@ span.bar { display: block; height: 8px; }
 .orders-tools .search { flex: 0 1 380px; }
 .orders-tools .search .icon { left: 16px; top: 13px; width: 22px; height: 22px; }
 .orders-tools .search input { height: 48px; padding-left: 48px; font-size: 1rem; }
-.orders-tools .btn { min-height: 48px; }
+.orders-tools .btn { min-height: 48px; padding-inline: 18px; }
 .pages { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 .pages p { margin-right: 8px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .pages .round:disabled { opacity: .35; cursor: default; }

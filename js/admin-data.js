@@ -2,8 +2,10 @@
    The site has no database, so these are SAMPLES, made up from the menu and the
    opening hours. The same date always gets the same orders.
 
+   The "Clear data" button on the Orders section hides them in that browser only.
+
    To show real orders one day, make VICANN.orders return them in the same shape
-   and set VICANN.sampleOrders to false, which removes the "sample" notes:
+   and set VICANN.sampleOrders to false, which removes that button:
 
      { code: "VA-1234", date: "2027-01-15", minutes: 545, how: "pickup" or "table",
        lines: [{ id: "flat-white", options: {...}, qty: 1 }], total: 4.00 } */
@@ -75,6 +77,7 @@
   /* Every order from one date to another, both included, oldest first. */
   V.orders = (from, to) => {
     const list = [];
+    if (V.store.get("samples-cleared", false)) return list;
     for (let date = from; date <= to; date = V.addDays(date, 1)) list.push(...ordersOn(date));
     return list;
   };
