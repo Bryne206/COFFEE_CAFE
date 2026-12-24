@@ -1,4 +1,5 @@
 /* The admin page: adds up the orders of a period and draws the charts.
+   Each section in the side bar has its own address, such as admin.html#orders.
    The charts are plain HTML, so they stretch with the page. */
 (function () {
   const V = window.VICANN;
@@ -16,7 +17,7 @@
   const percent = (part, all) => (all ? Math.round(part / all * 100) : 0) + "%";
   const table = (heads, rows) => `<table><thead><tr>${heads.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((row) => `<tr>${row.map((cell, i) => i ? `<td>${esc(cell)}</td>` : `<th scope="row">${esc(cell)}</th>`).join("")}</tr>`).join("")}</tbody></table>`;
-  const asTable = (heads, rows, label = "Show as a table") => `<summary>${label}</summary><div class="scroll">${table(heads, rows)}</div>`;
+  const asTable = (heads, rows, label = "Show the numbers") => `<summary>${label}</summary><div class="scroll">${table(heads, rows)}</div>`;
   /* A chart mark. Its tooltip shows the value first, then what it belongs to. */
   const tipAttrs = (value, ...lines) => `data-tip="${esc([value, ...lines].join("\n"))}"`;
 
@@ -31,26 +32,32 @@
   }
 
   /* ---------- One period ---------- */
-  let shown = [];
+  let shown = [], sold = new Map(), sales = 0;
 
   function draw(days) {
     /* Whole days only, so the period ends yesterday. */
     const to = V.addDays(V.now().date, -1), from = V.addDays(to, 1 - days);
     const before = V.orders(V.addDays(from, -days), V.addDays(from, -1));
-    const orders = shown = V.orders(from, to);
-    const sales = sum(orders, (o) => o.total), salesBefore = sum(before, (o) => o.total);
+    shown = V.orders(from, to);
+    sales = sum(shown, (o) => o.total);
+    sold = new Map(V.menu.flatMap((c) => c.items).map((item) => [item.id, { name: item.name, item, qty: 0, sales: 0 }]));
+    shown.forEach((o) => o.lines.forEach((l) => {
+      const entry = sold.get(l.id);
+      if (!entry) return;
+      entry.qty += l.qty;
+      entry.sales += V.unitPrice(l) * l.qty;
+    }));
 
-    $("#total").textContent = whole.format(sales);
     $("#dates").textContent = `${shortDate(from)} to ${shortDate(to)}`;
-    const change = salesBefore ? Math.round((sales / salesBefore - 1) * 100) : 0;
-    $("#change").textContent = (change ? `${change > 0 ? "Up" : "Down"} ${Math.abs(change)}% on` : "Level with")
-      + ` the ${NAMES[days]} before, ${whole.format(salesBefore)}`;
-
-    drawSales(orders, from, to, days);
-    drawStats(orders, sales);
-    drawProducts(orders, sales);
-    drawHours(orders, from, to);
-    drawLatest(orders);
+    drawStats(shown, before, NAMES[days]);
+    drawSales(shown, from, to, days);
+    $("#best").innerHTML = bars(ranked([...sold.values()]).slice(0, 3));
+    $("#newest").innerHTML = shown.slice(-3).reverse().map((o) => `<li><span>${esc(itemsText(o))}</span><b>${money(o.total)}</b>
+      <small>${o.code}, ${shortDate(o.date)}, ${V.timeName(o.minutes)}</small></li>`).join("");
+    drawProducts();
+    drawHours(shown, from, to);
+    page = 0;
+    drawOrders();
   }
 
   /* ---------- Sales columns: one per day, or per week for the long period ---------- */
@@ -73,66 +80,72 @@
     const best = columns.reduce((a, b) => (b.sales > a.sales ? b : a));
     const labelled = (i) => (days === 28 ? i % 7 === 0 : true);
 
+    $("#sales-title").textContent = `Sales per ${span === 1 ? "day" : "week"}`;
     $("#sales-chart").innerHTML = `
-      <div class="columns wrap" data-days="${days}">
+      <div class="columns" data-days="${days}">
         <div class="grid" aria-hidden="true">${ticks.map((t) => `<span style="bottom:${t / top * 100}%">${t ? whole.format(t) : ""}</span>`).join("")}</div>
         <div class="plot" data-chart tabindex="0" role="group" aria-label="Sales per ${span === 1 ? "day" : "week"}. Use the arrow keys to read each column.">
           ${columns.map((c) => `<div class="slot" data-mark ${c.closed ? tipAttrs("Closed", c.name) : tipAttrs(money(c.sales), c.name, plural(c.orders, "order"))}>
             <i style="height:${c.sales / top * 100}%">${c === best && c.sales ? `<b>${whole.format(c.sales)}</b>` : ""}</i></div>`).join("")}
         </div>
       </div>
-      <div class="counter" aria-hidden="true"><div class="wrap"><div class="dates" data-days="${days}">
-        ${columns.map((c, i) => `<span>${labelled(i) ? esc(c.label) : ""}</span>`).join("")}</div></div></div>`;
+      <div class="counter" aria-hidden="true"><div class="dates" data-days="${days}">
+        ${columns.map((c, i) => `<span>${labelled(i) ? esc(c.label) : ""}</span>`).join("")}</div></div>`;
     $("#sales-table").innerHTML = asTable([span === 1 ? "Day" : "Week", "Orders", "Sales"],
-      columns.map((c) => [c.name, c.closed ? "Closed" : count.format(c.orders), c.closed ? "" : money(c.sales)]), "Show sales as a table");
+      columns.map((c) => [c.name, c.closed ? "Closed" : count.format(c.orders), c.closed ? "" : money(c.sales)]), "Show the numbers");
   }
 
-  function drawStats(orders, sales) {
-    const sold = sum(orders, (o) => sum(o.lines, (l) => l.qty));
-    const pickup = orders.filter((o) => o.how === "pickup").length;
-    const n = orders.length;
+  function drawStats(orders, before, name) {
+    const figures = (list) => {
+      const n = list.length, total = sum(list, (o) => o.total);
+      return [total, n, n ? total / n : 0, n ? list.filter((o) => o.how === "pickup").length / n * 100 : 0];
+    };
+    const now = figures(orders), then = figures(before);
+    const change = (i) => {
+      const by = then[i] ? Math.round((now[i] / then[i] - 1) * 100) : 0;
+      return by ? `${Math.abs(by)}% ${by > 0 ? "more" : "less"} than the ${name} before` : `Same as the ${name} before`;
+    };
     $("#stats").innerHTML = [
-      ["Orders", count.format(n)],
-      ["Average order", money(n ? sales / n : 0)],
-      ["Items per order", (n ? sold / n : 0).toFixed(1)],
-      ["Orders for pickup", percent(pickup, n)]
-    ].map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("");
+      ["Sales", whole.format(now[0]), change(0)],
+      ["Orders", count.format(now[1]), change(1)],
+      ["Average order", money(now[2]), change(2)],
+      ["Orders for pickup", Math.round(now[3]) + "%", "The rest went to a table"]
+    ].map(([label, value, note]) => `<div><dt>${label}</dt><dd>${value}</dd><dd class="note">${note}</dd></div>`).join("");
   }
 
-  /* ---------- Best sellers and categories ---------- */
-  function drawProducts(orders, sales) {
-    const totals = new Map(V.menu.flatMap((c) => c.items).map((item) => [item.id, { item, qty: 0, sales: 0 }]));
-    orders.forEach((o) => o.lines.forEach((l) => {
-      const entry = totals.get(l.id);
-      if (!entry) return;
-      entry.qty += l.qty;
-      entry.sales += V.unitPrice(l) * l.qty;
-    }));
-    const ranked = [...totals.values()].sort((a, b) => b.sales - a.sales);
-    const bar = (entry, name, most, photo) => `
-      <li data-mark ${tipAttrs(money(entry.sales), name, count.format(entry.qty) + " sold", percent(entry.sales, sales) + " of sales")}>
-        ${photo || ""}<span class="bar-name">${esc(name)}</span><span class="bar-value">${whole.format(entry.sales)}</span>
-        <span class="bar"><i style="width:${entry.sales / (most || 1) * 100}%"></i></span>
-      </li>`;
-    const list = (rows, label) => `<ul class="bars" data-chart tabindex="0" aria-label="${label}">${rows}</ul>`;
-    const rowsOf = (entries) => entries.map((e) => [e.name, count.format(e.qty), money(e.sales)]);
+  /* ---------- Products: choose a category, see its items ---------- */
+  const ranked = (entries) => entries.sort((a, b) => b.sales - a.sales);
+  const bars = (entries) => `<ul class="bars">${entries.map((e) => `
+    <li data-mark ${tipAttrs(money(e.sales), e.name, count.format(e.qty) + " sold", percent(e.sales, sales) + " of all sales")}>
+      <span class="thumb${e.item.cutout ? " cutout" : ""}"><img src="${e.item.image}" alt="" loading="lazy"></span>
+      <span class="bar-name">${esc(e.name)} <small>${count.format(e.qty)} sold</small></span><span class="bar-value">${whole.format(e.sales)}</span>
+      <span class="bar"><i style="width:${e.sales / (entries[0].sales || 1) * 100}%"></i></span>
+    </li>`).join("")}</ul>`;
+  let category = "";
 
-    $("#products").innerHTML = list(ranked.slice(0, 8).map((e) => bar(e, e.item.name, ranked[0].sales,
-      `<span class="thumb${e.item.cutout ? " cutout" : ""}"><img src="${e.item.image}" alt="" loading="lazy"></span>`)).join(""), "Best sellers by sales")
-      + `<details class="as-table">${asTable(["Item", "Sold", "Sales"], rowsOf(ranked.map((e) => ({ ...e, name: e.item.name }))), "Show the whole menu as a table")}</details>`;
-
-    const categories = V.menu.map((c) => {
-      const entries = c.items.map((item) => totals.get(item.id));
-      return { name: c.title, qty: sum(entries, (e) => e.qty), sales: sum(entries, (e) => e.sales) };
-    }).sort((a, b) => b.sales - a.sales);
-    $("#categories").innerHTML = list(categories.map((c) => bar(c, c.name, categories[0].sales)).join(""), "Sales by category")
-      + `<details class="as-table">${asTable(["Category", "Sold", "Sales"], rowsOf(categories))}</details>`;
+  function drawProducts() {
+    const groups = ranked(V.menu.map((c) => ({ id: c.id, name: c.title, sales: sum(c.items, (item) => sold.get(item.id).sales) })));
+    $("#categories").innerHTML = [{ id: "", name: "Top 10", sales }, ...groups].map((c) => `
+      <button type="button" data-category="${c.id}" aria-pressed="${c.id === category}">
+        <span>${esc(c.name)}</span><span>${c.id ? whole.format(c.sales) : ""}</span>
+        ${c.id ? `<span class="bar"><i style="width:${c.sales / (groups[0].sales || 1) * 100}%"></i></span>` : ""}
+      </button>`).join("");
+    const group = V.menu.find((c) => c.id === category);
+    $("#products-title").textContent = group ? group.title : "Top 10 products";
+    $("#products").innerHTML = bars(ranked(group ? group.items.map((item) => sold.get(item.id)) : [...sold.values()]).slice(0, 10));
   }
+  $("#categories").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+    category = button.dataset.category;
+    drawProducts();
+    $(`[data-category="${category}"]`).focus();
+  });
 
   /* ---------- Busiest hours: average orders in each hour of each weekday ---------- */
   function drawHours(orders, from, to) {
     const open = WEEK.map((day) => V.hoursOn(day)).filter(Boolean);
-    if (!open.length) { $("#hours").textContent = "The cafe has no opening hours set."; return; }
+    if (!open.length) { $("#heat").textContent = "The cafe has no opening hours set."; return; }
     const first = Math.floor(Math.min(...open.map((h) => h[0])) / 60), last = Math.ceil(Math.max(...open.map((h) => h[1])) / 60);
     const hours = Array.from({ length: last - first }, (_, i) => first + i);
     const times = {}, tally = {};
@@ -147,7 +160,7 @@
     const show = (value) => value.toFixed(1).replace(".0", "");
 
     $("#peak").textContent = `${V.cap(peak.day)}, ${range(peak.h)}, is the peak, with about ${plural(Math.round(peak.value), "order")}.`;
-    $("#hours").innerHTML = `
+    $("#heat").innerHTML = `
       <div class="heat" data-chart data-across="${hours.length}" tabindex="0" role="group" style="--hours:${hours.length}"
         aria-label="Average orders per hour, by weekday. Use the arrow keys to read each hour.">
         ${WEEK.map((day) => `<span class="heat-day">${V.cap(day).slice(0, 3)}<span>${day.slice(3)}</span></span>` + (V.hoursOn(day)
@@ -166,15 +179,37 @@
   const itemsText = (o) => o.lines.map((l) => `${l.qty} × ${V.item(l.id) ? V.item(l.id).name : l.id}`).join(", ");
   const howText = (o) => (o.how === "pickup" ? "Pick up" : "Table");
 
-  function drawLatest(orders) {
-    $("#orders").innerHTML = table(["Order", "When", "Items", "How", "Total"], orders.slice(-10).reverse()
-      .map((o) => [o.code, `${shortDate(o.date)}, ${V.timeName(o.minutes)}`, itemsText(o), howText(o), money(o.total)]));
+  /* Shorter pages on phones, where each order takes three lines. */
+  const PAGE = matchMedia("(max-width: 620px)").matches ? 5 : 10;
+  let page = 0;
+
+  function found() {
+    const words = $("#find").value.trim().toLowerCase();
+    return shown.filter((o) => !words || (o.code + " " + itemsText(o)).toLowerCase().includes(words)).reverse();
   }
+  function drawOrders() {
+    const list = found(), start = page * PAGE;
+    const rows = list.slice(start, start + PAGE);
+    $("#orders").innerHTML = rows.length ? table(["Order", "When", "Items", "How", "Total"], rows
+      .map((o) => [o.code, `${shortDate(o.date)}, ${V.timeName(o.minutes)}`, itemsText(o), howText(o), money(o.total)])) : "";
+    $("#page-note").textContent = rows.length
+      ? `${count.format(start + 1)} to ${count.format(start + rows.length)} of ${plural(list.length, "order")}`
+      : "No orders match. Try another number or item.";
+    $('[data-page="-1"]').disabled = !page;
+    $('[data-page="1"]').disabled = start + PAGE >= list.length;
+  }
+  $("#find").addEventListener("input", () => { page = 0; drawOrders(); });
+  $(".pages").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (!button) return;
+    page += Number(button.dataset.page);
+    drawOrders();
+  });
 
   $("#download").addEventListener("click", () => {
     const cell = (value) => `"${String(value).replace(/"/g, '""')}"`;
     const rows = [["Order", "Date", "Time", "Items", "How", "Total " + code],
-      ...shown.map((o) => [o.code, o.date, V.timeName(o.minutes), itemsText(o), howText(o), o.total.toFixed(2)])];
+      ...found().map((o) => [o.code, o.date, V.timeName(o.minutes), itemsText(o), howText(o), o.total.toFixed(2)])];
     const link = document.createElement("a");
     /* The mark at the start tells Excel the text is UTF-8. */
     link.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
@@ -224,11 +259,23 @@
     if (marks[next]) point(marks[next]);
   });
 
+  /* ---------- Sections ---------- */
+  const links = [...document.querySelectorAll(".side nav a")];
+  function open() {
+    const link = links.find((a) => a.hash === location.hash) || links[0];
+    links.forEach((a) => (a === link ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    document.querySelectorAll("[data-section]").forEach((part) => { part.hidden = "#" + part.dataset.section !== link.hash; });
+    $("#title").textContent = link.textContent.trim();
+    point(null);
+    scrollTo({ top: 0, behavior: "instant" });
+  }
+  addEventListener("hashchange", open);
+
   /* ---------- Start ---------- */
-  $(".for-light").innerHTML = V.icon("moon");
-  $(".for-dark").innerHTML = V.icon("sun");
+  document.querySelectorAll("[data-icon]").forEach((spot) => { spot.outerHTML = V.icon(spot.dataset.icon); });
   document.querySelectorAll("[data-sample]").forEach((note) => { note.hidden = !V.sampleOrders; });
   $("#range").addEventListener("change", (event) => { point(null); draw(Number(event.target.value)); });
   /* A reload can keep the last choice, so read it from the form. */
   draw(Number($("#range input:checked").value));
+  open();
 })();

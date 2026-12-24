@@ -31,69 +31,83 @@
 </head>
 <body class="admin">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <a class="wordmark" href="index.html" aria-label="VicAnn Cafe, home"><span>VicAnn</span><img src="images/logo.webp" alt="" width="284" height="400"><span>Cafe</span></a>
-    <p class="sample-tag" data-sample>Sample data</p>
-    <div class="top-tools">
-      <a class="link" href="index.html">View site</a>
+  <div class="side">
+    <a class="wordmark" href="#overview" aria-label="VicAnn Cafe admin, overview"><span>VicAnn</span><img src="images/logo.webp" alt="" width="284" height="400"><span>Cafe</span></a>
+    <nav aria-label="Admin">
+      <a href="#overview"><span data-icon="chart"></span>Overview</a>
+      <a href="#products"><span data-icon="menu"></span>Products</a>
+      <a href="#hours"><span data-icon="clock"></span>Busy hours</a>
+      <a href="#orders"><span data-icon="receipt"></span>Orders</a>
+    </nav>
+    <div class="side-foot">
+      <a class="back" href="index.html"><span data-icon="left"></span><span>View website</span></a>
       <button class="round" type="button" data-theme-toggle aria-label="Switch between light and dark">
-        <span class="for-light"></span><span class="for-dark"></span>
+        <span class="for-light"><span data-icon="moon"></span></span><span class="for-dark"><span data-icon="sun"></span></span>
       </button>
     </div>
-  </header>
+  </div>
 
-  <main id="main">
-    <section class="sales">
-      <div class="sales-head wrap">
-        <div>
-          <h1>Sales</h1>
-          <p class="sales-total" id="total"></p>
-          <p id="change"></p>
-        </div>
-        <fieldset id="range">
-          <legend class="sr">Period</legend>
-          <div class="pills">
-            <label class="pill"><input type="radio" name="range" value="7"><span>7 days</span></label>
-            <label class="pill"><input type="radio" name="range" value="28" checked><span>4 weeks</span></label>
-            <label class="pill"><input type="radio" name="range" value="91"><span>13 weeks</span></label>
-          </div>
-          <p id="dates"></p>
-        </fieldset>
+  <main id="main" tabindex="-1">
+    <header class="bar">
+      <div>
+        <h1 id="title">Overview</h1>
+        <p><span id="dates"></span> <span class="sample-tag" data-sample>Sample data, made-up orders</span></p>
       </div>
-      <div id="sales-chart"></div>
+      <fieldset id="range">
+        <legend class="sr">Period</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="range" value="7"><span>7 days</span></label>
+          <label class="pill"><input type="radio" name="range" value="28" checked><span>4 weeks</span></label>
+          <label class="pill"><input type="radio" name="range" value="91"><span>13 weeks</span></label>
+        </div>
+      </fieldset>
+    </header>
+    <section data-section="overview">
+      <dl class="stats" id="stats"></dl>
+      <div class="sales">
+        <h2 id="sales-title"></h2>
+        <div id="sales-chart"></div>
+      </div>
+      <details class="as-table" id="sales-table"></details>
+      <div class="pair">
+        <div>
+          <div class="pair-head"><h2>Best sellers</h2><a class="link" href="#products">All products</a></div>
+          <div id="best"></div>
+        </div>
+        <div class="newest">
+          <div class="pair-head"><h2>Latest orders</h2><a class="link" href="#orders">All orders</a></div>
+          <ul id="newest"></ul>
+        </div>
+      </div>
     </section>
 
-    <dl class="stats" id="stats"></dl>
-
-    <div class="wrap">
-      <p class="sample-note" data-sample>Every order on this page is made up from your menu and opening hours. The website does not save real orders, so there are none to show yet.</p>
-      <details class="as-table" id="sales-table"></details>
-
-      <div class="sellers">
-        <section>
-          <h2>Best sellers</h2>
+    <section data-section="products" hidden>
+      <div class="products">
+        <div id="categories" role="group" aria-label="Choose a category"></div>
+        <div>
+          <h2 id="products-title"></h2>
           <div id="products"></div>
-        </section>
-        <section>
-          <h2>By category</h2>
-          <div id="categories"></div>
-        </section>
-      </div>
-
-      <section class="hours">
-        <h2>Busiest hours</h2>
-        <p id="peak"></p>
-        <div id="hours"></div>
-      </section>
-
-      <section class="latest">
-        <div class="latest-head">
-          <h2>Latest orders</h2>
-          <button class="btn quiet" type="button" id="download">Download orders as CSV</button>
         </div>
-        <div class="scroll" id="orders" tabindex="0" role="group" aria-label="Latest orders"></div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <section data-section="hours" hidden>
+      <p id="peak"></p>
+      <div id="heat"></div>
+    </section>
+
+    <section data-section="orders" hidden>
+      <div class="orders-tools">
+        <label class="search"><span class="sr">Find an order</span><span data-icon="search"></span><input id="find" type="search" placeholder="Order number or item" autocomplete="off"></label>
+        <button class="btn quiet" type="button" id="download">Download as CSV</button>
+      </div>
+      <div id="orders"></div>
+      <div class="pages">
+        <p id="page-note" role="status"></p>
+        <button class="round" type="button" data-page="-1" aria-label="Newer orders"><span data-icon="left"></span></button>
+        <button class="round" type="button" data-page="1" aria-label="Older orders"><span data-icon="right"></span></button>
+      </div>
+    </section>
   </main>
 
   <div class="tip" id="tip" role="status" hidden></div>
