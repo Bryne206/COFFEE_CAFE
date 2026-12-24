@@ -33,7 +33,7 @@ Offers apply themselves in the cart during the days and hours set for them, in t
 
 ## Admin page
 
-Open `admin.html` for sales, best sellers, busiest hours and the latest orders. No page links to it. It has no login, because everything on it is sample data made up from the menu and opening hours.
+Open `admin.html`. The side bar has an overview, products, busy hours and orders. No page links to it. It has no login, because everything on it is sample data made up from the menu and opening hours.
 
 Real numbers need somewhere to save orders and a login to protect them. `js/admin-data.js` explains the shape the page expects.
 
