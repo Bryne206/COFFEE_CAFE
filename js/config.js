@@ -9,7 +9,7 @@ VICANN.config = {
               and nothing is sent.
      Filled = live. They open in WhatsApp, already written, addressed to this
               number. Use the country code and digits only, e.g. "15551234567". */
-  whatsappNumber: "",
+  whatsappNumber: "233593827862",
 
   currency: { code: "USD", locale: "en-US" },
 
