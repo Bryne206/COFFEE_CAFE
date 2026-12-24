@@ -1,4 +1,4 @@
-/* Runs on every page: theme, menu cards, customizer, cart, help and requests. */
+/* Runs on every page but the admin: menu cards, customizer, cart, help and requests. */
 (function () {
   const V = window.VICANN;
   const { esc, money, icon } = V;
@@ -26,15 +26,6 @@
   status.setAttribute("role", "status");
   document.body.append(status);
   const announce = (text) => { status.textContent = ""; setTimeout(() => { status.textContent = text; }, 50); };
-
-  /* ---------- Theme ---------- */
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("[data-theme-toggle]")) return;
-    const root = document.documentElement;
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    V.store.set("theme", root.dataset.theme);
-    $('meta[name="theme-color"]').content = root.dataset.theme === "dark" ? "#1d120a" : "#f7ede2";
-  });
 
   /* ---------- Menu cards ---------- */
   V.card = (item) => `

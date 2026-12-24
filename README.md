@@ -25,11 +25,17 @@ Checkout, table booking, the message form and the help button all switch over. C
 | WhatsApp number, hours, address, map, currency, social links | `js/config.js` |
 | Menu items, prices, sizes, milks and extras | `js/menu-data.js` |
 | Offers, news, quotes, gallery, home page line-up, help answers | `js/content.js` |
-| Colors and layout | `css/style.css` (colors are at the top) |
+| Colors and layout | `css/style.css` (colors are at the top), and `css/admin.css` for the admin page |
 
 Offers, news and quotes are samples. After replacing them, set the matching value in `VICANN.sample` to `false` to remove the "sample" notes.
 
 Offers apply themselves in the cart during the days and hours set for them, in the cafe's time zone.
+
+## Admin page
+
+Open `admin.html` for sales, best sellers, busiest hours and the latest orders. No page links to it. It has no login, because everything on it is sample data made up from the menu and opening hours.
+
+Real numbers need somewhere to save orders and a login to protect them. `js/admin-data.js` explains the shape the page expects.
 
 ## Pages
 

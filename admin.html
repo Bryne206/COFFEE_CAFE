@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin | VicAnn Cafe</title>
+  <meta name="description" content="Sales and order charts for VicAnn Cafe, shown with sample data.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7ede2">
+  <link rel="icon" href="images/icons/favicon.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script>
+    /* Set the theme before anything is drawn: light, unless the visitor chose dark. */
+    (function () {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem("vicann-theme")); } catch (e) {}
+      var dark = saved === "dark";
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (dark) document.querySelector('meta[name="theme-color"]').content = "#1d120a";
+    })();
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/layout.js"></script>
+</head>
+<body class="admin">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="wordmark" href="index.html" aria-label="VicAnn Cafe, home"><span>VicAnn</span><img src="images/logo.webp" alt="" width="284" height="400"><span>Cafe</span></a>
+    <p class="sample-tag" data-sample>Sample data</p>
+    <div class="top-tools">
+      <a class="link" href="index.html">View site</a>
+      <button class="round" type="button" data-theme-toggle aria-label="Switch between light and dark">
+        <span class="for-light"></span><span class="for-dark"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="sales">
+      <div class="sales-head wrap">
+        <div>
+          <h1>Sales</h1>
+          <p class="sales-total" id="total"></p>
+          <p id="change"></p>
+        </div>
+        <fieldset id="range">
+          <legend class="sr">Period</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="range" value="7"><span>7 days</span></label>
+            <label class="pill"><input type="radio" name="range" value="28" checked><span>4 weeks</span></label>
+            <label class="pill"><input type="radio" name="range" value="91"><span>13 weeks</span></label>
+          </div>
+          <p id="dates"></p>
+        </fieldset>
+      </div>
+      <div id="sales-chart"></div>
+    </section>
+
+    <dl class="stats" id="stats"></dl>
+
+    <div class="wrap">
+      <p class="sample-note" data-sample>Every order on this page is made up from your menu and opening hours. The website does not save real orders, so there are none to show yet.</p>
+      <details class="as-table" id="sales-table"></details>
+
+      <div class="sellers">
+        <section>
+          <h2>Best sellers</h2>
+          <div id="products"></div>
+        </section>
+        <section>
+          <h2>By category</h2>
+          <div id="categories"></div>
+        </section>
+      </div>
+
+      <section class="hours">
+        <h2>Busiest hours</h2>
+        <p id="peak"></p>
+        <div id="hours"></div>
+      </section>
+
+      <section class="latest">
+        <div class="latest-head">
+          <h2>Latest orders</h2>
+          <button class="btn quiet" type="button" id="download">Download orders as CSV</button>
+        </div>
+        <div class="scroll" id="orders" tabindex="0" role="group" aria-label="Latest orders"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+  <noscript><p class="noscript">Turn on JavaScript to see the charts.</p></noscript>
+  <script src="js/admin-data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
