@@ -11,7 +11,7 @@
   let current = 0;
 
   stage.innerHTML = drinks.map(({ item }, i) => `
-    <button class="glass" type="button" data-glass="${i}" style="--i:${i}"><img src="${item.image}" alt="" draggable="false"></button>`).join("");
+    <button class="glass" type="button" data-glass="${i}" style="--i:${i}"><img src="${esc(item.image)}" alt="" draggable="false"></button>`).join("");
   const glasses = V.$$(".glass", stage);
 
   function show(index, first) {
@@ -70,12 +70,12 @@
   const { offer } = V.nextOffer() || {};
   $(".offer").hidden = !offer;
   if (offer) $(".offer").innerHTML = `
-    <div class="offer-photo${offer.cutout ? " cutout" : ""}"><img src="${offer.image}" alt="" loading="lazy"></div>
+    <div class="offer-photo${offer.cutout ? " cutout" : ""}"><img src="${esc(offer.image)}" alt="" loading="lazy"></div>
     <div class="offer-text">
       <p class="countdown" data-countdown="${offer.id}"></p>
       <h2>${esc(offer.title)}</h2>
       <p>${esc(offer.text)}</p>
-      <div class="row"><a class="btn" href="${offer.link}">Order for it</a><a class="btn quiet" href="offers.html">All offers</a></div>
+      <div class="row"><a class="btn" href="${esc(offer.link)}">Order for it</a><a class="btn quiet" href="offers.html">All offers</a></div>
     </div>`;
 
   /* ---------- Quotes ---------- */

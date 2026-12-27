@@ -51,3 +51,11 @@ create table images (
   data       bytea not null check (length(data) <= 2097152),
   created_at timestamptz not null default now()
 );
+
+-- Sign-in and setup tries per source address, in a rolling 15-minute window,
+-- so one place cannot spray passwords across many usernames or guess setup codes.
+create table ip_tries (
+  ip       text primary key,
+  tries    int not null default 1,
+  first_at timestamptz not null default now()
+);

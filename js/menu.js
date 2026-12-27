@@ -5,7 +5,7 @@
   const search = $("#search"), list = $("#menu-list"), nav = $(".menu-nav"), result = $("#menu-result");
   let filter = "all";
 
-  nav.innerHTML = V.menu.map((category) => `<a href="#${category.id}">${esc(category.title)}</a>`).join("");
+  nav.innerHTML = V.menu.map((category) => `<a href="#${esc(category.id)}">${esc(category.title)}</a>`).join("");
   list.innerHTML = V.menu.map((category) => `
     <section class="menu-section" id="${category.id}" aria-labelledby="${category.id}-title">
       <h2 id="${category.id}-title">${esc(category.title)}</h2>
