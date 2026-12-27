@@ -31,7 +31,7 @@
   V.card = (item) => `
     <article class="item" data-item="${item.id}">
       <button class="item-photo${item.cutout ? " cutout" : ""}" type="button" data-customize="${item.id}" aria-label="Customize ${esc(item.name)}">
-        <img src="${item.image}" alt="" loading="lazy" width="400" height="400">
+        <img src="${esc(item.image)}" alt="" loading="lazy" width="400" height="400">
       </button>
       <div class="item-text">
         <h3>${esc(item.name)}</h3>
@@ -90,7 +90,7 @@
 
     customizer.innerHTML = `
       <form>
-        <div class="customizer-photo${item.cutout ? " cutout" : ""}"><img src="${item.image}" alt=""></div>
+        <div class="customizer-photo${item.cutout ? " cutout" : ""}"><img src="${esc(item.image)}" alt=""></div>
         <div class="customizer-body">
           <h2>${esc(item.name)}</h2>
           <p>${esc(item.description)}</p>
@@ -158,7 +158,7 @@
     const item = V.item(line.id);
     const details = [V.describe(line), line.note && "“" + line.note + "”"].filter(Boolean).join(". ");
     return `<li class="line">
-      <span class="thumb${item.cutout ? " cutout" : ""}"><img src="${item.image}" alt=""></span>
+      <span class="thumb${item.cutout ? " cutout" : ""}"><img src="${esc(item.image)}" alt=""></span>
       <div class="line-text"><h3>${esc(item.name)}</h3>${details ? `<p>${esc(details)}</p>` : ""}
         <button class="link" type="button" data-edit="${index}" aria-label="Edit ${esc(item.name)}">Edit</button></div>
       <span class="price">${money(V.unitPrice(line) * line.qty)}</span>
@@ -185,7 +185,7 @@
       <h2>Your cart</h2>
       <ul class="lines">${V.linesHTML()}</ul>
       <div class="drawer-foot">
-        ${free ? `<button class="claim" type="button" data-add="${free.id}"><img src="${free.image}" alt=""><span>Add your free ${esc(free.name.toLowerCase())}</span></button>` : ""}
+        ${free ? `<button class="claim" type="button" data-add="${esc(free.id)}"><img src="${esc(free.image)}" alt=""><span>Add your free ${esc(free.name.toLowerCase())}</span></button>` : ""}
         ${V.totalsHTML()}
         <a class="btn wide" href="checkout.html">Check out</a>
       </div>${closeButton}` : `

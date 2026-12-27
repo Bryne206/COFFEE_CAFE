@@ -5,7 +5,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 /* IDLE: minutes without use before a sign-in ends. js/admin-account.js has the same number. */
-const DAYS = 7, IDLE = 60, TRIES = 10, COOKIE = "vicann_admin", MOST = 2 * 1024 * 1024, SMALL = 16 * 1024;
+const DAYS = 7, IDLE = 60, TRIES = 10, IP_TRIES = 30, COOKIE = "vicann_admin", MOST = 2 * 1024 * 1024, SMALL = 16 * 1024;
 const COST = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const derive = promisify(scrypt);
 
@@ -188,14 +188,32 @@ async function verify(username, password, wrong) {
   return account;
 }
 
+/* A rolling limit per source address, so one place cannot spray passwords across many
+   usernames (the per-account lock does not stop that) or guess setup codes. Browsers cannot
+   change this header; Vercel sets the real client address. A win clears the count below. */
+async function gate(request) {
+  const ip = ((request.headers.get("x-forwarded-for") || "").split(",")[0].trim()) || "?";
+  const [row] = await sql(`with old as (delete from ip_tries where first_at < now() - interval '1 day')
+    insert into ip_tries as t (ip) values ($1)
+    on conflict (ip) do update set
+      tries = case when t.first_at < now() - interval '15 minutes' then 1 else t.tries + 1 end,
+      first_at = case when t.first_at < now() - interval '15 minutes' then now() else t.first_at end
+    returning tries`, ip);
+  if (row.tries > IP_TRIES) throw new Refused(429, "Too many attempts from here. Wait 15 minutes, then try again.");
+  return ip;
+}
+const clearGate = (ip) => sql("delete from ip_tries where ip = $1", ip);
+
 /* ---------- What the page can ask for ---------- */
 const routes = {
   "GET /api/me": async (request) => [{ account: shown(await signedIn(request)) }],
 
   "POST /api/login": async (request, body) => {
+    const ip = await gate(request);
     const account = await verify(text(body.username).trim().toLowerCase(), text(body.password).slice(0, 200), "Wrong username or password.");
     const wrong = account.failed - 1;
     await note(account.name, "Signed in" + (wrong > 0 ? ` after ${wrong} wrong password${wrong > 1 ? "s" : ""}` : ""));
+    await clearGate(ip);
     return start(account);
   },
 
@@ -212,6 +230,7 @@ const routes = {
 
   /* Creates the owner, or replaces their details when they lost the password. Uses up the code. */
   "POST /api/setup": async (request, body) => {
+    const ip = await gate(request);
     const { username, name } = checkPerson(body);
     const code = text(body.code).trim().toLowerCase(), BAD = "That setup code is wrong or already used.";
     checkPassword(body.password, username);
@@ -226,6 +245,7 @@ const routes = {
       select * from saved`, code, username, name, password);
     if (!account) throw new Refused(400, BAD);
     await note(account.name, "Set up the owner account with a setup code");
+    await clearGate(ip);
     return start(account);
   },
 

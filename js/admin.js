@@ -124,7 +124,7 @@
   const ranked = (entries) => entries.sort((a, b) => b.sales - a.sales);
   const bars = (entries) => `<ul class="bars">${entries.map((e) => `
     <li data-mark ${tipAttrs(money(e.sales), e.name, count.format(e.qty) + " sold", percent(e.sales, sales) + " of all sales")}>
-      <span class="thumb${e.item.cutout ? " cutout" : ""}"><img src="${e.item.image}" alt="" loading="lazy"></span>
+      <span class="thumb${e.item.cutout ? " cutout" : ""}"><img src="${esc(e.item.image)}" alt="" loading="lazy"></span>
       <span class="bar-name">${esc(e.name)} <small>${count.format(e.qty)} sold</small></span><span class="bar-value">${whole.format(e.sales)}</span>
       <span class="bar"><i style="width:${e.sales / (entries[0].sales || 1) * 100}%"></i></span>
     </li>`).join("")}</ul>`;
@@ -196,7 +196,12 @@
   });
 
   $("#download").addEventListener("click", () => {
-    const cell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+    const cell = (value) => {
+      let text = String(value).replace(/"/g, '""');
+      /* Stops a cell that starts with =, +, -, @ (or a control character) from running as a formula in Excel. */
+      if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+      return `"${text}"`;
+    };
     const rows = [["Order", "Date", "Time", "Items", "How", "Total " + code],
       ...found().map((o) => [o.code, o.date, V.timeName(o.minutes), itemsText(o), howText(o), o.total.toFixed(2)])];
     const link = document.createElement("a");

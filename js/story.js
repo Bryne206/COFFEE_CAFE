@@ -3,7 +3,7 @@
   const V = window.VICANN;
   const { $, esc } = V;
   const photos = V.gallery;
-  const photo = (p, i, copy) => `<button type="button" data-photo="${i}"${copy ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="Open photo: ${esc(p.alt)}"`}><img src="${p.src}" alt="" loading="lazy"></button>`;
+  const photo = (p, i, copy) => `<button type="button" data-photo="${i}"${copy ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="Open photo: ${esc(p.alt)}"`}><img src="${esc(p.src)}" alt="" loading="lazy"></button>`;
   $(".slides").innerHTML = `<div class="track">
     <div>${photos.map((p, i) => photo(p, i)).join("")}</div>
     <div>${photos.map((p, i) => photo(p, i, true)).join("")}</div></div>${V.pauseButton}`;
