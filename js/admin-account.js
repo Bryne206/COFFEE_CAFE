@@ -59,7 +59,7 @@
   /* ---------- Sign-in screen ---------- */
   function showSignIn(setup, message = "") {
     gate.innerHTML = `
-      <img src="images/logo.webp" alt="VicAnn Cafe" width="284" height="400">
+      <span class="logo" role="img" aria-label="VicAnn Cafe"></span>
       <form>
         <h1>${setup ? "Set up the owner account" : "Sign in"}</h1>
         ${setup ? "<p>The setup code works once. It creates the owner account, or gives the owner a new password.</p>" : ""}

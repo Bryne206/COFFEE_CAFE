@@ -52,7 +52,7 @@
   const links = (current, icons) => PAGES.map(([id, href, label]) =>
     `<a href="${href}"${id === current ? ' aria-current="page"' : ""}>${icons ? V.icon(id) : ""}<span>${label}</span></a>`).join("");
 
-  const wordmark = '<span>VicAnn</span><img src="images/logo.webp" alt="" width="284" height="400"><span>Cafe</span>';
+  const wordmark = '<span class="logo"></span>';
 
   function firstVisit() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -99,7 +99,7 @@
         <footer class="foot">
           <div class="foot-top">
             <div>
-              <img class="foot-logo" src="images/logo.webp" alt="" width="284" height="400" draggable="false">
+              <span class="logo foot-logo"></span>
               <p class="foot-line">Where every sip tells a story.</p>
             </div>
             <nav aria-label="Footer">${links("")}</nav>
