@@ -1,9 +1,9 @@
 /* Lets the site install as an app and open without a connection.
    It always tries the network first, so edits show up straight away. */
-const CACHE = "vicann-3";
+const CACHE = "vicann-4";
 const SHELL = [
   "index.html", "menu.html", "offers.html", "story.html", "visit.html", "checkout.html",
-  "css/style.css", "fonts/geist-latin-wght-normal.woff2", "images/logo.webp",
+  "css/style.css", "fonts/geist-latin-wght-normal.woff2", "images/logo.svg",
   "js/theme.js", "js/config.js", "js/menu-data.js", "js/content.js", "js/saved-content.js", "js/core.js", "js/layout.js", "js/shop.js",
   "js/home.js", "js/menu.js", "js/offers.js", "js/story.js", "js/visit.js", "js/checkout.js"
 ];

@@ -63,4 +63,4 @@ The orders and charts are still samples, made up from the menu and opening hours
 ## Credits
 
 - Typeface: [Geist](https://vercel.com/font), SIL Open Font License (`fonts/LICENSE-Geist.txt`).
-- Menu photos: Unsplash, under the Unsplash License. The cut-out drinks, logo, cafe interior and latte photo come from the earlier versions of this site.
+- Menu photos: Unsplash, under the Unsplash License. The cut-out drinks, cafe interior and latte photo come from the earlier versions of this site.
